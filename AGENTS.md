@@ -1,5 +1,13 @@
 # Agent Guidelines
 
+<!-- BEGIN THATFACTORY TASK CHECKOUT CONTRACT v1 -->
+## Task checkout
+
+Before starting a new implementation task, inspect the existing checkout for staged, unstaged, and untracked changes. By default, use that same checkout once it is clean. Create and switch to a task branch based on the current default-branch tip (for example, up-to-date `main` or freshly fetched `origin/main`). Create a linked Git worktree only when the owner explicitly requests one for this task. In that case, create the task branch in the requested worktree and preserve the original checkout.
+
+If the checkout where the work must happen is dirty or another obstruction prevents a clean start, stop work on the task or goal before switching branches or editing files. Identify the affected paths or blocker and ask the owner how to proceed, including whether specific changes may be discarded. Preserve the checkout until the owner answers. Do not stash, commit, carry over, or discard existing changes, or create another checkout to bypass the decision.
+<!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->
+
 ## Purpose
 
 This public repository is the versioned source of truth for reusable ThatFactory agent guidance. Keep it generic enough to apply to multiple applications and Swift packages. Product decisions, concrete project paths, and exceptions belong in each consumer repository.

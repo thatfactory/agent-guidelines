@@ -8,6 +8,8 @@ import Foundation
 #endif
 
 let guidelinesRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+let checkoutContractBegin = "<!-- BEGIN THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
+let checkoutContractEnd = "<!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
 let contractBegin = "<!-- BEGIN THATFACTORY CODE REVIEW CONTRACT v3 -->"
 let contractEnd = "<!-- END THATFACTORY CODE REVIEW CONTRACT v3 -->"
 let lifecycleContractBegin = "<!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v1 -->"
@@ -336,6 +338,7 @@ func validateConsumerSetup(
     var swiftFormatAdopted = requireSwiftFormat
     if let template, let agents {
         let contracts = [
+            (checkoutContractBegin, checkoutContractEnd, "task-checkout"),
             (contractBegin, contractEnd, "code-review"),
             (lifecycleContractBegin, lifecycleContractEnd, "PR-lifecycle"),
             (documentationContractBegin, documentationContractEnd, "documentation-maintenance"),

@@ -156,6 +156,31 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "consumer validator rejects missing or weakened task checkout instructions",
+        {
+            try withTemporaryDirectory { root in
+                try createConsumerFixture(at: root, isPackage: true)
+                let agents = root.appendingPathComponent("AGENTS.md")
+                let original = try String(contentsOf: agents, encoding: .utf8)
+                let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", root.path]
+                let begin = "<!-- BEGIN THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
+                let end = "<!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
+                guard let start = original.range(of: begin), let finish = original.range(of: end) else {
+                    throw TestFailure(description: "missing task checkout contract in template")
+                }
+                try write(original.replacingCharacters(in: start.lowerBound..<finish.upperBound, with: ""), to: agents)
+                let missing = try run(command)
+                try require(!missing.succeeded && missing.output.contains(begin), missing.output)
+                try write(
+                    original.replacingOccurrences(
+                        of: "only when the owner explicitly requests one", with: "when useful"), to: agents)
+                let drift = try run(command)
+                try require(
+                    !drift.succeeded && drift.output.contains("task-checkout contract does not match"), drift.output)
+            }
+        }
+    ),
+    (
         "consumer validator requires dependency contract v2 and its standing approval",
         {
             try withTemporaryDirectory { root in
