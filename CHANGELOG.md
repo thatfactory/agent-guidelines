@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.54] - 2026-12-02
+
+### Added
+
+- Added task checkout instructions to the central and consumer root `AGENTS.md`. Agents start new implementation branches from the default-branch tip in the existing clean checkout. Creating a linked worktree requires an explicit owner request. A blocked start requires preserving local changes and asking the owner how to proceed.
+- Extended consumer setup validation to detect missing or modified checkout instructions when a project adopts the release.
+
 ## [0.0.53] - 2026-11-19
 
 ### Added
