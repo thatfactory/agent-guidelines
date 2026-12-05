@@ -11,7 +11,15 @@ Use this guide whenever creating, reviewing, updating, or merging a GitHub pull 
 
 ## Consumer subtree review scope
 
-After exact tagged-tree provenance has been verified, do not substantively review `AgentGuidelines/**` in a consumer PR. Verify `AgentGuidelines/VERSION`, compare `git rev-parse HEAD:AgentGuidelines` with the matching central tag's root tree, and verify `.gitattributes` contains `AgentGuidelines/** linguist-generated`. A tree-object comparison avoids reconstructing subtree history. If provenance differs, review the discrepancy and stop merge. Substantive shared-policy feedback belongs in the central PR. Review-only consumers have no subtree to exclude.
+Exclude `AgentGuidelines/**` from substantive review after verifying exact tagged-tree provenance at the PR head. From a trusted central guidelines checkout, run:
+
+```sh
+Scripts/verify_consumer_git.swift provenance <consumer-checkout> <pr-head-commit>
+```
+
+The verifier reads `AgentGuidelines/VERSION` and the `AgentGuidelines/** linguist-generated` rule from the specified commit. It compares the committed subtree with the canonical tag's tree in SHA-1 or the attested bundle's tag tree in SHA-256. For a SHA-256 checkout that still carries a version from before bundle publication, pass the version of a later release whose verified bundle contains that historical tag as the final argument.
+
+If provenance cannot be verified, review the discrepancy and stop merge. Substantive shared-policy feedback belongs in the central PR. Review-only consumers have no subtree to exclude.
 
 ## Review objective
 

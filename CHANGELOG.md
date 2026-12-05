@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.55] - 2026-12-05
+
+### Added
+
+- Made SHA-256 the default for new repositories and added an initial setup audit for local and hosted Git object formats.
+- Added attested SHA-256 release bundles for subtree installation, updates, and migration. Completion audits and pull request reviews now verify the committed subtree against its release in the consumer's Git object format.
+
+### Fixed
+
+- Fetch the canonical review policy in a SHA-1 repository even when the local Git default is SHA-256.
+
 ## [0.0.54] - 2026-12-02
 
 ### Added

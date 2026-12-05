@@ -88,6 +88,8 @@ Run:
 ```sh
 Scripts/validate_guidelines.swift
 Tests/run_tests.swift
+Tests/run_review_policy_tests.swift
+Tests/run_git_format_tests.swift
 Scripts/sync_codex_review_policy.swift check --local-source . --profile central
 ```
 
@@ -95,7 +97,7 @@ Fix every validation failure before releasing a version.
 
 ## Consumer pull-request review scope
 
-When reviewing a consumer pull request, do not review or comment on files under `AgentGuidelines/**` after exact tagged-tree provenance has been verified. That subtree is a tracked, synchronized copy marked `linguist-generated`; substantive guideline changes are reviewed in this repository. Verify the intended `AgentGuidelines/VERSION`, compare the subtree tree with the matching central tag (for example by comparing `git rev-parse HEAD:AgentGuidelines` with the fetched tag's root tree), and verify the required `.gitattributes` rule. If provenance does not match exactly, review the subtree contents and stop the merge. Report substantive guideline feedback against the central `agent-guidelines` pull request instead.
+When reviewing a consumer pull request, exclude `AgentGuidelines/**` from substantive review after verifying exact tagged-tree provenance at the PR head. Follow the [same-format release verification](Guidelines/GitHub/PullRequests.md#consumer-subtree-review-scope) for the committed `VERSION`, subtree tree, and `.gitattributes` rule. If provenance cannot be verified, review the subtree contents and stop the merge. Report substantive guideline feedback against the central `agent-guidelines` pull request.
 
 ## Releases
 
