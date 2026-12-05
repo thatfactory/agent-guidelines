@@ -22,11 +22,16 @@ struct Failure: Error, CustomStringConvertible {
 }
 
 /// Executes an argument vector without interpreting repository text as shell syntax.
-func run(_ arguments: [String], at root: URL? = nil) throws -> Result {
+func run(_ arguments: [String], at root: URL? = nil, useSHA256Default: Bool = false) throws -> Result {
     let process = Process()
     let output = Pipe()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     process.arguments = arguments
+    if useSHA256Default {
+        var environment = ProcessInfo.processInfo.environment
+        environment["GIT_DEFAULT_HASH"] = "sha256"
+        process.environment = environment
+    }
     process.currentDirectoryURL = root
     process.standardOutput = output
     process.standardError = output
@@ -72,7 +77,7 @@ struct Fixture {
         canonical = try read(sourceRoot.appendingPathComponent("ReviewPolicy/Policy.md"))
         try write(canonical, repository.appendingPathComponent("ReviewPolicy/Policy.md"))
         try write("1\n", repository.appendingPathComponent("ReviewPolicy/VERSION"))
-        _ = try git(["init", "--quiet"], at: repository)
+        _ = try git(["init", "--quiet", "--object-format=sha1"], at: repository)
         _ = try git(["config", "user.name", "Policy test"], at: repository)
         _ = try git(["config", "user.email", "policy@example.com"], at: repository)
         _ = try git(["add", "."], at: repository)
@@ -105,7 +110,7 @@ struct Fixture {
                 sourceRoot.appendingPathComponent("Scripts/sync_codex_review_policy.swift").path,
                 mode, "--consumer-root", consumer.path, "--profile", profile,
                 "--policy-repository", repository.path,
-            ] + extra)
+            ] + extra, useSHA256Default: true)
     }
 
     /// Removes all temporary state after the test completes.

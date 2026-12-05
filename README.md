@@ -90,14 +90,25 @@ Only reference the guides that apply. Agent workflow normally applies to both ap
 
 ## Add to a consumer
 
-From the consumer repository root, install a tagged release:
+Start a new repository with the [Git object format default](Guidelines/Git/Repositories.md#git-object-format-for-new-repositories) and create an initial commit before importing the subtree. In the consumer checkout, run `git rev-parse --show-object-format` to choose the release source. From a SHA-1 repository, install a tagged release directly:
 
 ```sh
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.54 \
+  0.0.55 \
   --squash
+```
+
+From a SHA-256 repository, set `version` to the tag above and use its attested release asset. Use a recent GitHub CLI with `gh release verify-asset` and an empty temporary download directory. Continue to the import only if verification succeeds.
+
+```sh
+bundle_dir="$(mktemp -d)" &&
+gh release download "$version" --repo thatfactory/agent-guidelines \
+  --pattern agent-guidelines-sha256.bundle --dir "$bundle_dir" &&
+bundle="$bundle_dir/agent-guidelines-sha256.bundle" &&
+gh release verify-asset "$version" "$bundle" --repo thatfactory/agent-guidelines &&
+git subtree add --prefix=AgentGuidelines "$bundle" "refs/tags/$version" --squash
 ```
 
 Swift consumers that adopt the shared formatter expose its configuration at the repository root so Xcode and other tools discover it:
@@ -152,17 +163,21 @@ The native Swift validator checks the version-marked root Task Checkout, Code Re
 
 ## Update a consumer
 
-Review the target release's changelog, then pull it deliberately:
+Review the target release's changelog and verify the current committed subtree using the [provenance check](Guidelines/GitHub/PullRequests.md#consumer-subtree-review-scope). When the previous subtree commits are available, pull the release from a SHA-1 checkout:
 
 ```sh
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.54 \
+  0.0.55 \
   --squash
 ```
 
-Confirm `AgentGuidelines/VERSION` and review the subtree diff. A subtree pull updates only `AgentGuidelines/`. Copy the marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the project's own `AGENTS.md` when first adopting it. Synchronize new or revised root contracts from the template, run `AgentGuidelines/Scripts/validate_consumer_setup.swift`, and run the consumer's relevant tests. Keep the subtree update in its own commit, and identify the old and new versions plus the central release or pull request in the consumer pull-request description.
+For SHA-256, download and verify the target bundle using the installation steps. Run `git subtree pull --prefix=AgentGuidelines "$bundle" "refs/tags/$version" --squash`.
+
+A history converted from SHA-1 can retain SHA-1 subtree trailers, and a squash merge can drop the previous subtree commits. If either condition prevents a pull, verify the installed tree first. For an older SHA-256 subtree, the target release's verified bundle can supply the installed tag through the provenance verifier's final argument. On the clean update branch, remove `AgentGuidelines/` with `git rm -r -- AgentGuidelines`, commit that removal, then re-import the target with the format-specific `git subtree add` command above. Verify the final tree and the PR diff. Where the merge policy preserves subtree commits, later updates can use `git subtree pull`. Squash-only repositories can repeat the verified re-import when needed.
+
+Confirm `AgentGuidelines/VERSION` and review the subtree diff. Copy the marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the project's own `AGENTS.md` when first adopting it. Synchronize new or revised root contracts from the template, run `AgentGuidelines/Scripts/validate_consumer_setup.swift`, and run the consumer's relevant tests. Keep the subtree update separate from unrelated changes, and identify the old and new versions plus the central release or pull request in the consumer pull-request description.
 
 When first adopting [Networking](Guidelines/Networking.md), synchronize external-dependency contract v2 and perform the [networking adoption audit](.agents/skills/agent-guidelines-audit/SKILL.md#audit-networking), including existing paths and any explicitly approved migration deferrals.
 
