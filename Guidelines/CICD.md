@@ -12,6 +12,16 @@
 - Do not place secrets in workflow files, logs, fixtures, or command arguments that may be echoed.
 - Keep release workflows separate from pull-request validation when their permissions differ.
 
+## GitHub repository maintenance
+
+For active organization repositories, enable automatic deletion of merged head branches and keep scheduled workflows available. Automatically re-enable workflows disabled for inactivity. Preserve deliberate disables and report unfamiliar states for inspection.
+
+Set the organization's public-fork workflow approval policy and each active public repository's policy to `all_external_contributors`. Repository administrators can override this organization default. For private repositories, keep fork PR workflows disabled at the organization level. Verify these distinct policies using the [GitHub Actions permissions API](https://docs.github.com/en/rest/actions/permissions).
+
+Where an owner requests all-activity notifications, verify that owner's repository subscription. Watching is a user preference. Only use a credential for the intended account.
+
+Run organization-wide maintenance on trusted self-hosted macOS from the protected default branch of a private operations repository. Enumerate the full repository inventory with pagination, report archived repositories separately, and identify any inaccessible or unverified scope. Before enabling repairs, run the complete job in report-only mode. Change only observed drift in authorized settings, verify each write by reading it back, and report errors even when the other checks succeed. Keep private repository names and results in the private operations repository.
+
 ## macOS runner selection
 
 Every GitHub Actions job that can run on macOS must use approved self-hosted macOS capacity. Apply this to PR and default-branch CI, validators, reporting and aggregate jobs, maintenance, and releases. A portable job can run on macOS even when its current selector says `ubuntu-latest`. Reserve GitHub-hosted runners for a documented OS requirement that macOS cannot satisfy, such as a Linux container action or a Windows build.
