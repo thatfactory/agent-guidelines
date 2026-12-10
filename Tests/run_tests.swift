@@ -715,6 +715,14 @@ let tests: [(String, () throws -> Void)] = [
                     "collection emoji uniqueness"
                 ),
                 (loggingGuide, "verify both against the package's emitted logs", "local emoji and subsystem evidence"),
+                (
+                    loggingGuide, "Packages outside the public collection may intentionally share an emoji",
+                    "shared emoji scope"
+                ),
+                (
+                    loggingGuide, "Use a distinct subsystem when the log view displays it",
+                    "visible shared emoji identifiers"
+                ),
                 (audit, "before any collection access", "participation before collection access"),
                 (audit, "skip public collection lookups and updates", "private package audit scope"),
                 (
@@ -727,6 +735,11 @@ let tests: [(String, () throws -> Void)] = [
                     "Missing local evidence or a mismatch blocks every package that emits logs",
                     "local logging mismatch stopping rule"
                 ),
+                (
+                    audit, "confirm a stable package identifier is visible in representative logs",
+                    "shared emoji evidence"
+                ),
+                (audit, "A missing rationale or indistinguishable output", "shared emoji stopping rule"),
                 (
                     audit, "For participating packages, enumerate the registered entries",
                     "scoped collection entry enumeration"

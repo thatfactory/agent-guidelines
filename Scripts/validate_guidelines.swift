@@ -608,6 +608,10 @@ func validatePackageLoggingPolicy(_ errors: inout [String]) {
                 "](Packages.md#public-collection-distribution) only to participating packages": "collection scope link",
                 "Local logging evidence is sufficient for packages outside that distribution scope":
                     "local logging evidence acceptance",
+                "Packages outside the public collection may intentionally share an emoji": "shared emoji scope",
+                "Document why the emoji is shared and how each package stays distinguishable": "shared emoji rationale",
+                "Use a distinct subsystem when the log view displays it, or add a stable package label":
+                    "visible shared emoji identifiers",
             ]
         ),
         (
@@ -622,6 +626,10 @@ func validatePackageLoggingPolicy(_ errors: inout [String]) {
                 "skip public collection lookups and updates": "private package audit scope",
                 "Never send private package names, repository URLs, or other identifying metadata to the public collection":
                     "private package metadata protection",
+                "verify the documented rationale and confirm a stable package identifier is visible in representative logs":
+                    "shared emoji evidence",
+                "A missing rationale or indistinguishable output blocks the affected package":
+                    "shared emoji stopping rule",
                 "For participating packages, enumerate the registered entries on the collection's current `main` branch":
                     "scoped collection entry enumeration",
                 "remove U+FE0E and U+FE0F from each registered emoji": "selector-equivalent collision audit",

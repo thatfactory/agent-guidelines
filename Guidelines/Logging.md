@@ -28,6 +28,7 @@ Use this guide for Apple-platform applications and Swift packages that emit runt
 - Declare the canonical emoji and subsystem in the package's local instructions or documentation and verify both against the package's emitted logs.
 - Route package logging through one package-local gateway that owns the subsystem, categories, and emoji prefix. Production call sites must not construct unprefixed package messages directly.
 - Apply [public collection distribution checks](Packages.md#public-collection-distribution) only to participating packages. Local logging evidence is sufficient for packages outside that distribution scope.
+- Packages outside the public collection may intentionally share an emoji. Document why the emoji is shared and how each package stays distinguishable in the logs developers use. Use a distinct subsystem when the log view displays it, or add a stable package label after the emoji, such as `💲 [ingest]` and `💲 [report]`.
 
 ## Message design
 
