@@ -13,6 +13,8 @@ Scripts/sync_codex_review_policy.swift check --consumer-root <repository> --prof
 
 Use `--profile full` for a repository with an `AgentGuidelines/` subtree. Repeated `--consumer-root` options synchronize several repositories against one source resolution. The synchronizer updates only the provenance comment and complete managed contracts; it preserves local instructions, removes obsolete/duplicate complete contracts, and refuses malformed marker pairs. `check` never writes files. Review-only consumers need no vendored directory, formatter setup, or completion-audit symlink.
 
+For either profile, check the consumer's Git object format during setup. In a SHA-256 GitHub repository, complete the [repository-specific Codex Cloud setup](../Guidelines/GitHub/PullRequests.md#configure-automatic-review-for-sha-256-repositories) and record the result. A successful policy sync or CI check supplies no evidence about the cloud setting.
+
 The provenance comment records profile, policy revision, and the exact published source commit. Latest-policy verification always uses `thatfactory/agent-guidelines`. `--policy-repository` exists for isolated test fixtures; production CI never accepts a consumer-controlled repository override. Source documents are data and are never executed. `--local-source` is restricted to central/template development, whose source is `local` because a commit cannot contain its own hash; it cannot satisfy a consumer's published-provenance check.
 
 ## CI and freshness

@@ -13,6 +13,14 @@ Run `git rev-parse --show-object-format` in the candidate checkout. For `sha256`
 
 The local workflow addresses observed hosted review failures resolving verified SHA-256 PR heads. Revisit this policy after a hosted review completes against a verified SHA-256 PR head. Record the repository, PR, reviewed commit, and completion evidence when proposing the policy change.
 
+### Configure automatic review for SHA-256 repositories
+
+When setting up a SHA-256 GitHub repository, adopting these guidelines, or converting the repository to SHA-256, have an owner or authorized maintainer open [Codex Cloud code review settings](https://chatgpt.com/codex/cloud/settings/code-review), select the exact owner/repository, and turn off **Review code → Automatic review** for that repository. Verify the saved value. Leave personal preferences and other repositories alone. A repository with verified absence of Codex integration needs no connection to use local review. [OpenAI's GitHub review guide](https://learn.chatgpt.com/docs/third-party/github)
+
+Record the repository, observed setting, date, and source in the setup or audit handoff. An authorized maintainer who inspected the repository setting can supply this evidence. A checked-in `AGENTS.md` guides a review after it starts. Neither that file, local Codex configuration, nor the GitHub Actions `Review policy` check controls the cloud trigger. If a repository workflow automatically requests hosted reviews on PR events, remove that request during setup and retain the policy check.
+
+If an unexpected automatic review appears after verification, reopen the setup audit and check the effective setting again. Continue to use the verified base-to-head local review for the PR.
+
 ## Consumer subtree review scope
 
 Exclude `AgentGuidelines/**` from substantive review after verifying exact tagged-tree provenance at the PR head. From a trusted central guidelines checkout, run:
@@ -44,7 +52,7 @@ Report only substantiated P0/P1 regressions introduced or materially exposed by 
 | Review tied to a stale base or head without verified closure | Pending |
 | Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared |
 
-Use the local review record as the evidence for the Codex review step even if automatic hosted review is configured. GitHub-required approvals, checks, thread resolution, and merge authorization still apply. The Actions `Review policy` check validates the managed contracts and provenance. The merger verifies the local review evidence in the PR.
+Use the local review record as the evidence for the Codex review step. An unexpected hosted attempt calls for a [repository setup check](#configure-automatic-review-for-sha-256-repositories). GitHub-required approvals, checks, thread resolution, and merge authorization still apply. The Actions `Review policy` check validates the managed contracts and provenance. The merger verifies the local review evidence in the PR.
 
 ### Hosted Codex review
 
