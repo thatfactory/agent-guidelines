@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.58] - 2026-12-10
+
+### Changed
+
+- Require compatible approved self-hosted runners for the full required `Review policy` check, including the validator, reporting job, and prerequisites. Record owner-approved hosted exceptions per job.
+- Audit effective runner selectors and verify actual placement on pull-request and default-branch runs. Include policy-only and review-only repositories.
+
 ## [0.0.57] - 2026-12-10
 
 ### Changed
