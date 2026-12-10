@@ -50,6 +50,20 @@ Review the actual change rather than only checking whether files exist:
 - Apply the shared [CI/CD guide](../../../Guidelines/CICD.md) to workflow and repository-automation changes. Search scripts, generated directories, workflow files, and documentation for fastlane adoption and treat it as forbidden without an exception path. Require focused ThatFactory tooling or repository-owned Swift scripts for CI/CD and delivery, and inspect new repository-owned executable scripts for compliance. For Swift-focused applications, games, and packages, accept Python or POSIX shell only when durable repository documentation identifies the missing Swift capability, exact script and task scope, runtime and dependency requirements, security and maintenance impact, validation method, and revisit or removal condition. Reject convenience, familiarity, shorter code, an existing interpreter, or another non-Swift script as justification. Treat every exception as narrow; the central `Scripts/swift_format.sh` wrapper is the retained documented exception for invoking Xcode's `swift-format` modes.
 - For pull-request or merge readiness, apply the root review and lifecycle contracts and [review-policy integration](../../../ReviewPolicy/README.md). Apply the [macOS runner audit](#audit-macos-runner-placement) to the required check. Rerun the latest published policy check immediately before merge. Require a completed initial Codex review for its recorded head, or that review plus a recorded locally verified remediation-only delta; do not claim the newer head was bot-reviewed. Confirm no allowed review is pending, every thread is dispositioned and resolved, and no unresolved P0/P1 blocker remains. Treat P2/P3 observations as non-blocking and never request another review unless the owner explicitly authorizes it. Review-only adoption covers these contracts and their CI integration.
 
+## Audit Codex Cloud review setup
+
+Apply the [SHA-256 repository setup rule](../../../Guidelines/GitHub/PullRequests.md#configure-automatic-review-for-sha-256-repositories) when setting up a GitHub consumer, adopting this guidance, changing the Git format or review integration, or investigating an unexpected hosted review. Cover both full and review-only profiles. Identify the repository and run `git rev-parse --show-object-format` in its checkout. For SHA-1, use the existing hosted review policy.
+
+For SHA-256, inspect the repository-specific cloud setting or obtain a dated confirmation from an authorized maintainer who inspected it. Record the repository, value, source, and observation date in the audit handoff. Check for repository workflows that automatically request hosted reviews on PR events.
+
+| Evidence | Setup audit outcome |
+| --- | --- |
+| Automatic review is verified off, or this repository is verified disconnected, with no automatic request in its workflows | Pass the setup check |
+| Automatic review is enabled, or a workflow automatically requests hosted review on PR events | Report the source, correct it with authorization, and verify again |
+| Evidence is missing, for another repository, or contradicted by a later automatic review | Mark setup unverified until the repository setting and trigger source are checked |
+
+A local declaration of intent, a successful local review, a green policy check, and a quiet PR cannot establish the cloud setting. Keep the setup finding separate from the PR's local review result.
+
 ## Audit package logging identity
 
 1. Apply [Logging](../../../Guidelines/Logging.md#package-emoji) to every in-scope Swift package that emits logs. Compare its locally documented canonical emoji and stable subsystem with the package-local logging gateway and emitted output. Inspect the prefix and subsystem used by production call sites and verify representative output with a local formatter or sink test or a local capture. Missing local evidence or a mismatch blocks every package that emits logs.

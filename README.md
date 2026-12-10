@@ -96,7 +96,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.58 \
+  0.0.59 \
   --squash
 ```
 
@@ -126,6 +126,8 @@ AgentGuidelines/** linguist-generated
 ```
 
 Copy and adapt [the consumer template](Templates/AGENTS.md). Place its marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the repository-root `AGENTS.md` so agents see it before choosing where to work. Keep the version-marked code-review contract, PR-lifecycle contract, documentation-maintenance contract, external-dependency contract, and runtime-observability contract directly in that file as well. Use the rest of the file for product context, physical folders, applicable guides, and local exceptions.
+
+For a new or existing SHA-256 GitHub consumer, complete the [Codex Cloud automatic review setup](Guidelines/GitHub/PullRequests.md#configure-automatic-review-for-sha-256-repositories) when adopting this guidance.
 
 Copy the shared [`.gitignore` template](Templates/.gitignore) into a new Xcode project or Swift package. Keep authored project files, workspaces, and package lockfiles eligible for version control, and follow the [Git ignore guidance](Guidelines/Git/IgnoreFiles.md) when an established consumer needs an additional project-specific rule.
 
@@ -169,7 +171,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.58 \
+  0.0.59 \
   --squash
 ```
 

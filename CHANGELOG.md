@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.59] - 2026-12-10
+
+### Changed
+
+- Require SHA-256 GitHub consumers to disable automatic Codex Cloud code review for their repository during setup or adoption. The setup audit now requires repository-specific evidence and treats an enabled or unverified trigger as incomplete. PRs continue to use local Codex review.
+
 ## [0.0.58] - 2026-12-10
 
 ### Changed
