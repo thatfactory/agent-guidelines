@@ -23,6 +23,8 @@ The validator resolves the highest published `codex-review-vN` tag once per invo
 
 A green CI run cannot invalidate itself when a later policy tag appears. The executor must rerun the latest-policy check immediately before merge. Publishing a policy revision includes a coordinated consumer rollout; CI never edits files, opens PRs, or merges updates itself. Keep consumer inventories and private repository names in the authorized local task, not in this public repository.
 
+The required `Review policy` check validates the checked-in contracts and their provenance. The [PR review workflow](../Guidelines/GitHub/PullRequests.md#select-the-review-method) supplies review evidence separately. The merger checks the local review record on SHA-256 PRs. When adopting a policy-text revision, the existing compatible action pin will discover the new tag on its next run.
+
 Follow the [CI/CD setup checklist](../Guidelines/CICD.md#required-review-policy-check) to enroll a new repository in the organization ruleset through `review_policy_enabled`.
 
 ## Publishing and bootstrapping
@@ -37,4 +39,6 @@ Scripts/sync_codex_review_policy.swift update --local-source . --profile templat
 Scripts/sync_codex_review_policy.swift check --local-source . --profile central
 ```
 
-Synchronize the global template's review-only section from the same canonical reviewer block. Copy the global template into user-level Codex instructions; copy only its reviewer section into Settings → Code Review → Review Instructions for reviews started with Review with Codex. These settings are a matching user-level layer, not the source of automatic GitHub review policy. Configure all PR authors, opening/ready triggers, exhaustive review off, and separate automatic Security Review off. Record repository-specific configuration outside managed contracts.
+After the new tag is public, update full consumers through the [verified subtree update](../README.md#update-a-consumer) and synchronize their managed contracts and provenance. Review-only consumers synchronize the managed contracts and provenance directly. Prioritize consumers with active PRs whose review method changed. Bring the update into open PRs, rerun policy validation on the resulting heads, and follow the review rules for those heads before merge.
+
+Synchronize the global template's review-only section from the same canonical reviewer block. Copy the global template into user-level Codex instructions and copy only its reviewer section into Settings → Code Review → Review Instructions for reviews started with Review with Codex. The repository's managed contracts govern the hosted workflow. Follow the [hosted setup guidance](../Guidelines/GitHub/PullRequests.md#hosted-codex-review) for SHA-1 and record repository-specific settings outside managed contracts.

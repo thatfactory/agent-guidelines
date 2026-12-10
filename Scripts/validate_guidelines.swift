@@ -1076,10 +1076,18 @@ func validateAuditSkill(_ errors: inout [String]) {
     }
 }
 
-/// Validates positive evidence, bounded monitoring, and remediation-only closure.
+/// Validates format-specific review evidence, bounded hosted monitoring, and remediation-only closure.
 func validateCodexReviewEvidence(_ errors: inout [String]) {
     guard let guide = readText(pullRequestsGuideline, errors: &errors) else { return }
     let required = [
+        "`git rev-parse --show-object-format`",
+        "For `sha256`, use [local Codex review]",
+        "For `sha1`, use the [hosted review workflow]",
+        "`git status --porcelain=v1`",
+        "verify `git rev-parse HEAD` matches the PR's full head commit ID",
+        "confirm the fetched ref resolves to the same base commit",
+        "`codex review --base refs/remotes/origin/main`",
+        "full base and head commit IDs, outcome, and P0/P1 dispositions",
         "codex_review_configuration = enabled | disabled | unknown",
         "codex_review_execution = not_started | scheduled | processing | completed",
         "codex_review_expected_sha = <head of the active review round>",
@@ -1106,6 +1114,9 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
         errors.append("Guidelines/GitHub/PullRequests.md: unconditional Codex review gate: \(forbidden)")
     }
     let outcomes = [
+        "Missing, failed, or incomplete local review | Pending",
+        "Review tied to a stale base or head without verified closure | Pending",
+        "Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared",
         "Enabled with a current-head processing signal | `processing` | Pending",
         "Enabled with a completed review covering the expected head and dispositioned findings | `completed` | Satisfied",
         "Unknown with no signal or configuration evidence | `not_started` | Not blocked by absent Codex review | No",
@@ -1117,7 +1128,8 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
         errors.append("Guidelines/GitHub/PullRequests.md: missing Codex review scenario outcome: \(outcome)")
     }
     if let template = readText(agentsTemplate, errors: &errors),
-        !template.contains("this template does not establish that automatic review is configured")
+        !template.contains("Record undiscoverable hosted configuration as `unknown`")
+            || !template.contains("A generic template supplies no evidence about the repository's hosted settings.")
     {
         errors.append("Templates/AGENTS.md: missing unknown-configuration safeguard")
     }
