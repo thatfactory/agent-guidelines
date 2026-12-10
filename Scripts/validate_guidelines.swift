@@ -34,6 +34,7 @@ let developmentGuideline = root.appendingPathComponent("Guidelines/Development.m
 let cicdGuideline = root.appendingPathComponent("Guidelines/CICD.md")
 let documentationGuideline = root.appendingPathComponent("Guidelines/Documentation.md")
 let packagesGuideline = root.appendingPathComponent("Guidelines/Packages.md")
+let loggingGuideline = root.appendingPathComponent("Guidelines/Logging.md")
 let agentsTemplate = root.appendingPathComponent("Templates/AGENTS.md")
 let pullRequestsGuideline = root.appendingPathComponent("Guidelines/GitHub/PullRequests.md")
 let gitignoreTemplate = root.appendingPathComponent("Templates/.gitignore")
@@ -578,13 +579,63 @@ func validatePackageCompilerSettingsGuideline(_ errors: inout [String]) {
     for feature in packageUpcomingFeatures where !contents.contains(".enableUpcomingFeature(\"\(feature)\")") {
         errors.append("Guidelines/Packages.md: missing required SwiftPM upcoming feature '\(feature)'")
     }
-    let emojiRequired = [
-        "Each package emoji must be unique across ThatFactory": "uniqueness policy",
-        "visually identical emoji spellings": "presentation-selector collision policy",
-        "matching Swift Package Collection entry": "registry synchronization",
+}
+
+/// Validates the local package logging baseline and the scope of public collection verification.
+func validatePackageLoggingPolicy(_ errors: inout [String]) {
+    let contracts: [(URL, [String: String])] = [
+        (
+            packagesGuideline,
+            [
+                "owner-approved distribution decision recorded in local instructions or documentation":
+                    "recorded collection participation",
+                "Repository visibility, version tags, and GitHub releases alone do not establish participation":
+                    "separate release and collection enrollment",
+                "Packages outside that distribution scope can satisfy the logging requirements with local evidence":
+                    "private or unlisted package acceptance",
+                "Skip public collection lookups and updates for those packages": "private package collection exclusion",
+                "For participating packages that emit logs, check the registered entries": "collection check scope",
+                "The canonical emoji must be unique among registered packages": "collection emoji uniqueness",
+                "U+FE0E or U+FE0F": "presentation-selector collision policy",
+                "its emoji to match the locally documented and emitted emoji": "collection entry agreement",
+            ]
+        ),
+        (
+            loggingGuideline,
+            [
+                "Declare the canonical emoji and subsystem in the package's local instructions or documentation and verify both against the package's emitted logs":
+                    "local emoji and subsystem evidence",
+                "](Packages.md#public-collection-distribution) only to participating packages": "collection scope link",
+                "Local logging evidence is sufficient for packages outside that distribution scope":
+                    "local logging evidence acceptance",
+            ]
+        ),
+        (
+            auditSkill,
+            [
+                "perform the [package logging identity check](#audit-package-logging-identity)":
+                    "mandatory package logging identity audit",
+                "## Audit package logging identity": "package logging audit section",
+                "Missing local evidence or a mismatch blocks every package that emits logs":
+                    "local logging mismatch stopping rule",
+                "before any collection access": "participation before collection access",
+                "skip public collection lookups and updates": "private package audit scope",
+                "Never send private package names, repository URLs, or other identifying metadata to the public collection":
+                    "private package metadata protection",
+                "For participating packages, enumerate the registered entries on the collection's current `main` branch":
+                    "scoped collection entry enumeration",
+                "remove U+FE0E and U+FE0F from each registered emoji": "selector-equivalent collision audit",
+                "require each resulting emoji to identify only one package": "collection uniqueness audit",
+                "A missing required entry, unavailable current registry, registry mismatch, or emoji collision blocks audit completion and release readiness for participating packages":
+                    "participating package stopping rule",
+            ]
+        ),
     ]
-    for (value, description) in emojiRequired where !contents.contains(value) {
-        errors.append("Guidelines/Packages.md: missing package emoji \(description): '\(value)'")
+    for (file, required) in contracts {
+        guard let contents = readText(file, errors: &errors) else { continue }
+        for (value, description) in required where !contents.contains(value) {
+            errors.append("\(relativePath(file)): missing package logging policy \(description): '\(value)'")
+        }
     }
 }
 
@@ -936,10 +987,6 @@ func validateAuditSkill(_ errors: inout [String]) {
         "AppLogger": "AppLogger integration audit",
         "Logging.md": "shared Logging guide reference",
         "Dependency declaration and target linkage alone": "lifecycle observability coverage audit",
-        "Enumerate the registered package entries": "package emoji registry enumeration",
-        "visually identical presentation-selector variants as a collision":
-            "package emoji presentation-selector collision audit",
-        "blocks audit completion and release readiness": "package emoji audit stopping rule",
         "## Audit documentation consistency": "documentation drift audit",
         "Known stale documentation blocks completion": "stale documentation stopping rule",
         "## Audit documentation formatting": "documentation formatting audit",
@@ -1165,6 +1212,7 @@ func main() -> Int32 {
     validateLocalizationScripts(&errors)
     validateXcodeProjectSettingsGuideline(&errors)
     validatePackageCompilerSettingsGuideline(&errors)
+    validatePackageLoggingPolicy(&errors)
     validateExternalDependencyPolicy(&errors)
     validateNetworkingPolicy(&errors)
     validateSwiftUIFirstPolicy(&errors)
