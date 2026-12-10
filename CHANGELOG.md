@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.58] - 2026-12-10
+
+### Changed
+
+- Require self-hosted macOS runners for macOS-capable CI and release jobs, including the entire required `Review policy` path. Audit effective placement and protect persistent runners from untrusted workflows.
+- Reject literal GitHub-hosted macOS workflow selectors. Require the pinned review-policy action to run on self-hosted macOS.
+
 ## [0.0.57] - 2026-12-10
 
 ### Changed

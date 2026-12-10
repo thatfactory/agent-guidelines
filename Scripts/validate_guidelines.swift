@@ -693,6 +693,12 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
         let required = [
             "## Tooling and automation": "CI/CD tooling policy section",
             "## Private repository dependencies": "private repository dependency authentication section",
+            "### Review policy runners": "required review-policy runner selection",
+            "Every GitHub Actions job that can run on macOS must use approved self-hosted macOS capacity":
+                "self-hosted macOS requirement",
+            "never approve untrusted fork workflows": "persistent runner fork protection",
+            "every job it depends on through `needs`": "review-policy prerequisite coverage",
+            "runs-on: [self-hosted, macOS]": "self-hosted aggregate check example",
             "Fastlane is forbidden": "forbidden delivery tooling",
             "xcode-cloud-mcp": "first-party Xcode Cloud tooling",
             "app-store-connect-mcp": "first-party App Store tooling",
@@ -1031,6 +1037,12 @@ func validateAuditSkill(_ errors: inout [String]) {
         "git ls-files": "tracked-file safety check",
         "CocoaPods or Carthage": "forbidden package-manager audit",
         "Guidelines/CICD.md": "shared CI/CD guide reference",
+        "## Audit macOS runner placement": "macOS runner audit",
+        "Guidelines/CICD.md#macos-runner-selection": "canonical macOS runner guidance",
+        "Scripts/validate_ci_runners.swift": "literal hosted macOS selector audit",
+        "every transitive `needs` dependency": "review-policy runner dependency audit",
+        "verify the actual runner assignment": "review-policy runner placement evidence",
+        "missing runner evidence at the applicable stage blocks this audit": "runner audit stopping rule",
         "fastlane adoption": "forbidden delivery-tooling audit",
         "missing Swift capability": "non-Swift script exception audit",
         "## Audit Swift package settings": "Swift package-settings audit",
@@ -1078,6 +1090,18 @@ func validateAuditSkill(_ errors: inout [String]) {
 
 /// Validates format-specific review evidence, bounded hosted monitoring, and remediation-only closure.
 func validateCodexReviewEvidence(_ errors: inout [String]) {
+    let integration = root.appendingPathComponent("ReviewPolicy/README.md")
+    if let contents = readText(integration, errors: &errors) {
+        if !contents.contains("../Guidelines/CICD.md#review-policy-runners") {
+            errors.append("ReviewPolicy/README.md: missing review-policy runner guidance")
+        }
+        if contents.contains("hosted `macos-latest` job when the repository has none") {
+            errors.append("ReviewPolicy/README.md: obsolete hosted review-policy bootstrap fallback")
+        }
+    }
+    validateExecutable(
+        root.appendingPathComponent("Scripts/validate_ci_runners.swift"), description: "CI runner validator",
+        errors: &errors)
     guard let guide = readText(pullRequestsGuideline, errors: &errors) else { return }
     let required = [
         "`git rev-parse --show-object-format`",

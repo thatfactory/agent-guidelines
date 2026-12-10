@@ -1,10 +1,10 @@
 name: CI
 
 on:
-  pull_request:
+  # Trusted repository pushes provide the PR head check without running fork workflows on persistent runners.
   push:
     branches:
-      - main
+      - '**'
 
 permissions:
   contents: read
@@ -12,13 +12,19 @@ permissions:
 jobs:
   validate:
     name: Validate guidelines
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Validate
         run: |
+          git --version
+          swift --version
+          gh --version
+          Scripts/validate_ci_runners.swift
           Tests/run_tests.swift
           Tests/run_review_policy_tests.swift
           Tests/run_git_format_tests.swift
@@ -29,7 +35,7 @@ jobs:
     name: Review policy
     needs: [validate]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     permissions: {}
     steps:
       - name: Require CI to pass

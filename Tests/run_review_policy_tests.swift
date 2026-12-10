@@ -27,11 +27,13 @@ func run(_ arguments: [String], at root: URL? = nil, useSHA256Default: Bool = fa
     let output = Pipe()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     process.arguments = arguments
+    var environment = ProcessInfo.processInfo.environment
+    environment["GIT_CONFIG_GLOBAL"] = "/dev/null"
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
     if useSHA256Default {
-        var environment = ProcessInfo.processInfo.environment
         environment["GIT_DEFAULT_HASH"] = "sha256"
-        process.environment = environment
     }
+    process.environment = environment
     process.currentDirectoryURL = root
     process.standardOutput = output
     process.standardError = output
