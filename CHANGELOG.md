@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.56] - 2026-12-10
+
+### Fixed
+
+- Allow private and intentionally unlisted Swift packages to complete logging audits with local emoji and subsystem evidence. Require matching entries and unique emojis only for packages participating in the public Swift Package Collection.
+- Allow intentional emoji reuse outside the public collection when the reason is documented and the logs distinguish the packages.
+
 ## [0.0.55] - 2026-12-05
 
 ### Added

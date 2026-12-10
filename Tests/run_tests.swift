@@ -693,21 +693,80 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
-        "repository validator rejects missing package emoji uniqueness policy",
+        "repository validator preserves local and public collection package logging checks",
         {
+            let packageGuide = "Guidelines/Packages.md"
+            let loggingGuide = "Guidelines/Logging.md"
+            let audit = ".agents/skills/agent-guidelines-audit/SKILL.md"
+            let mutations = [
+                (
+                    packageGuide,
+                    "Repository visibility, version tags, and GitHub releases alone do not establish participation",
+                    "separate release and collection enrollment"
+                ),
+                (
+                    packageGuide,
+                    "Skip public collection lookups and updates for those packages",
+                    "private package collection exclusion"
+                ),
+                (
+                    packageGuide,
+                    "The canonical emoji must be unique among registered packages",
+                    "collection emoji uniqueness"
+                ),
+                (loggingGuide, "verify both against the package's emitted logs", "local emoji and subsystem evidence"),
+                (
+                    loggingGuide, "Packages outside the public collection may intentionally share an emoji",
+                    "shared emoji scope"
+                ),
+                (
+                    loggingGuide, "Use a distinct subsystem when the log view displays it",
+                    "visible shared emoji identifiers"
+                ),
+                (audit, "before any collection access", "participation before collection access"),
+                (audit, "skip public collection lookups and updates", "private package audit scope"),
+                (
+                    audit,
+                    "Never send private package names, repository URLs, or other identifying metadata to the public collection",
+                    "private package metadata protection"
+                ),
+                (
+                    audit,
+                    "Missing local evidence or a mismatch blocks every package that emits logs",
+                    "local logging mismatch stopping rule"
+                ),
+                (
+                    audit, "confirm a stable package identifier is visible in representative logs",
+                    "shared emoji evidence"
+                ),
+                (audit, "A missing rationale or indistinguishable output", "shared emoji stopping rule"),
+                (
+                    audit, "For participating packages, enumerate the registered entries",
+                    "scoped collection entry enumeration"
+                ),
+                (audit, "remove U+FE0E and U+FE0F from each registered emoji", "selector-equivalent collision audit"),
+                (
+                    audit, "A missing required entry, unavailable current registry",
+                    "participating package stopping rule"
+                ),
+            ]
             try withTemporaryDirectory { temporary in
                 let fixture = temporary.appendingPathComponent("repository")
                 try copyRepositoryFixture(to: fixture)
-                let guideline = fixture.appendingPathComponent("Guidelines/Packages.md")
-                var contents = try String(contentsOf: guideline, encoding: .utf8)
-                contents = contents.replacingOccurrences(
-                    of: "Each package emoji must be unique across ThatFactory",
-                    with: "Package emojis should be recognizable"
-                )
-                try write(contents, to: guideline)
-                let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
-                try require(!result.succeeded, "missing package emoji uniqueness policy unexpectedly passed")
-                try require(result.output.contains("missing package emoji uniqueness policy"), result.output)
+                let validator = fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path
+                let baseline = try run([validator])
+                try require(baseline.succeeded, baseline.output)
+                for (path, fragment, requirement) in mutations {
+                    let file = fixture.appendingPathComponent(path)
+                    let original = try String(contentsOf: file, encoding: .utf8)
+                    try require(original.contains(fragment), "missing test fixture text: \(fragment)")
+                    try write(original.replacingOccurrences(of: fragment, with: "REMOVED"), to: file)
+                    let result = try run([validator])
+                    try require(!result.succeeded, "missing \(requirement) unexpectedly passed")
+                    try require(
+                        result.output.contains("\(path): missing package logging policy \(requirement)"), result.output)
+                    try write(original, to: file)
+                }
             }
         }
     ),
@@ -744,25 +803,6 @@ let tests: [(String, () throws -> Void)] = [
                 let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
                 try require(!result.succeeded, "package audit behavior drift unexpectedly passed")
                 try require(result.output.contains("missing evaluated manifest inspection"), result.output)
-            }
-        }
-    ),
-    (
-        "repository validator rejects package emoji audit drift",
-        {
-            try withTemporaryDirectory { temporary in
-                let fixture = temporary.appendingPathComponent("repository")
-                try copyRepositoryFixture(to: fixture)
-                let skill = fixture.appendingPathComponent(".agents/skills/agent-guidelines-audit/SKILL.md")
-                var contents = try String(contentsOf: skill, encoding: .utf8)
-                contents = contents.replacingOccurrences(
-                    of: "Enumerate the registered package entries",
-                    with: "Inspect the package registry"
-                )
-                try write(contents, to: skill)
-                let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
-                try require(!result.succeeded, "package emoji audit drift unexpectedly passed")
-                try require(result.output.contains("missing package emoji registry enumeration"), result.output)
             }
         }
     ),
