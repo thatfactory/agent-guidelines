@@ -77,7 +77,7 @@ This trust rule is event-independent. Do not combine credentials with code that 
 
 Projects using GitHub Actions should keep pull-request validation in `.github/workflows/ci-pr.yml`, triggered by `pull_request` events for `opened`, `synchronize`, and `reopened`.
 
-Use GitHub-hosted runners for jobs that can run on the hosted operating system and toolchain. When a job uses a self-hosted runner, document and select it through the repository's `Runner labels:` rather than hard-coding a machine name in shared guidance.
+Apply the [required review-policy runner rules](#review-policy-runners) to the jobs that determine the `Review policy` result. Choose the runner for other jobs according to the repository's toolchain and trust requirements. Document self-hosted selectors under the repository's `Runner labels:`.
 
 ### Runner labels:
 
@@ -93,7 +93,7 @@ A typical Swift package validates:
 
 An Xcode application validates its declared scheme and test plan. Use the same project/workspace, configuration, and platform assumptions documented for local development.
 
-Xcode projects and Swift packages must run on self-hosted macOS runners with the required Xcode, Swift toolchains, simulators, certificates, and signing environment. Do not use `macos-latest` for those jobs. For Xcode projects, test with `xcodebuild test` and explicit simulators, then validate compilation with `xcodebuild build CODE_SIGNING_ALLOWED=NO` across the supported platforms. For Swift packages, use Swift Package Manager commands such as `swift test` and `swift build`; packages do not require simulator selection, but may require the self-hosted signing environment for packaging or collection workflows. Generic jobs that do not require Apple tooling may use GitHub-hosted Linux or other suitable runners. CI validates tests and compile health, not app-store distribution.
+Xcode projects and Swift packages must run on self-hosted macOS runners with the required Xcode, Swift toolchains, simulators, certificates, and signing environment. Do not use `macos-latest` for those jobs. For Xcode projects, test with `xcodebuild test` and explicit simulators, then validate compilation with `xcodebuild build CODE_SIGNING_ALLOWED=NO` across the supported platforms. For Swift packages, use Swift Package Manager commands such as `swift test` and `swift build`; packages do not require simulator selection, but may require the self-hosted signing environment for packaging or collection workflows. Generic jobs outside the [required review-policy path](#review-policy-runners) may use GitHub-hosted Linux or other suitable runners when they do not require Apple tooling. CI validates tests and compile health, not app-store distribution.
 
 ## `ci.yml`
 
@@ -105,6 +105,14 @@ Publish one GitHub Actions check named `Review policy` for every pull request to
 
 Run the [published policy validator](../ReviewPolicy/README.md#ci-and-freshness) alongside the repository's existing lint, test, and build jobs. A repository whose only validation is the policy validator can name that job `Review policy`. For workflows with multiple CI jobs, give the aggregate job this name and list every prerequisite by job ID, including the job that runs the policy validator. Keep the individual jobs visible in CI.
 
+### Review policy runners
+
+When a repository has approved access to compatible self-hosted capacity, route the entire required `Review policy` check through self-hosted runners. This applies to the validator, the job that reports `Review policy`, and every job it depends on through `needs`, including reusable workflows and matrix jobs. It applies to policy-only repositories and to both pull-request and default-branch runs.
+
+Reuse a compatible self-hosted Swift job or add a dedicated one. Confirm each selector matches the runner's labels and that the runner group grants access to the repository and workflow. Apply the [runner trust boundary](#private-repository-dependencies) before selecting persistent infrastructure. A busy or offline runner remains the configured target. Any hosted job in this path requires an owner-approved exception documenting the exact job, the capability or trust constraint, and when to revisit it.
+
+For example, when the required jobs use an approved macOS runner, the aggregate job also uses that runner pool:
+
 ```yaml
 jobs:
   # Define validate-policy and test above this job.
@@ -112,7 +120,7 @@ jobs:
     name: Review policy
     needs: [validate-policy, test]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS]
     permissions: {}
     steps:
       - name: Require CI to pass
@@ -127,7 +135,7 @@ Use `always()` so a failed prerequisite produces a failed check instead of a ski
 
 For repository creation and initial setup, apply the [Git object format default and verification](Git/Repositories.md#git-object-format-for-new-repositories) before enrolling in the review-policy ruleset.
 
-1. Configure the review-policy validator and the `Review policy` check in CI. Verify the exact check name and GitHub Actions source on a representative pull request and on the current default-branch commit.
+1. Configure the review-policy validator and the `Review policy` check in CI. Verify the exact check name, GitHub Actions source, and runner assignment on the pull-request and default-branch runs that establish adoption.
 2. In the organization settings, open Repository → Custom properties → Set values and set `review_policy_enabled` to `true` for the repository. The property defaults to `false`, and organization actors with permission manage its values. The `Codex review policy` ruleset requires the GitHub Actions `Review policy` check when this property is enabled. The `Default branch policy` provides the shared branch and pull-request protections.
 3. Verify the default branch shows the inherited `Review policy` requirement in the repository’s rules settings. When migrating an existing repository, retire its old repository-level review rule only after the organization rule is effective and the replacement check is green on the default branch.
 

@@ -888,6 +888,44 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "repository validator rejects hosted review-policy drift and missing runner evidence",
+        {
+            let mutations = [
+                (
+                    "Guidelines/CICD.md",
+                    "runs-on: [self-hosted, macOS]",
+                    "runs-on: ubuntu-latest",
+                    "missing self-hosted aggregate check example"
+                ),
+                (
+                    "ReviewPolicy/README.md",
+                    "The caller's workflow controls runner placement.",
+                    "Add a small hosted `macos-latest` job when the repository has none.",
+                    "obsolete hosted review-policy bootstrap fallback"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "verify the actual runner assignment",
+                    "verify that CI is green",
+                    "missing review-policy runner placement evidence"
+                ),
+            ]
+            for (relativePath, original, replacement, diagnostic) in mutations {
+                try withTemporaryDirectory { temporary in
+                    let fixture = temporary.appendingPathComponent("repository")
+                    try copyRepositoryFixture(to: fixture)
+                    let file = fixture.appendingPathComponent(relativePath)
+                    let contents = try String(contentsOf: file, encoding: .utf8)
+                    try require(contents.contains(original), "missing runner rule in \(relativePath)")
+                    try write(contents.replacingOccurrences(of: original, with: replacement), to: file)
+                    let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
+                    try require(!result.succeeded, "review-policy runner drift unexpectedly passed in \(relativePath)")
+                    try require(result.output.contains(diagnostic), result.output)
+                }
+            }
+        }
+    ),
+    (
         "repository validator rejects gitignore template drift",
         {
             try withTemporaryDirectory { temporary in
