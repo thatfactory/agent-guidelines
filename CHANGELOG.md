@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.60] - 2026-12-10
+
+### Added
+
+- Document expected GitHub fork workflow protections, automatic branch deletion, scheduled workflow recovery, and owner-specific watching. Require complete report-only coverage before enabling organization maintenance repairs.
+
 ## [0.0.59] - 2026-12-10
 
 ### Changed

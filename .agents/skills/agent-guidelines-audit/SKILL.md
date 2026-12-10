@@ -96,6 +96,10 @@ Apply the [runner toolchain policy](../../../Guidelines/CICD.md#runner-toolchain
 | A supported package declares its minimum Swift tools version and language mode | Preserve the capability requirements |
 | An exact toolchain has a documented incompatibility or external requirement with evidence and a revisit condition | Accept only the scoped exception and report it |
 
+## Audit GitHub repository maintenance
+
+When setting up or changing organization maintenance, apply [GitHub repository maintenance](../../../Guidelines/CICD.md#github-repository-maintenance). Check the inventory totals, archived exclusions, applicable fork policies, watch identity, and workflow disable reasons against the private run summary. Require a complete report-only run before cutover, verified readback of repairs, and a failure for unreadable settings or incomplete coverage. Inspect the event, trusted ref, runner, and credential scope. Routine consumer changes do not require an organization scan.
+
 ## Audit macOS runner placement
 
 Apply [macOS runner selection](../../../Guidelines/CICD.md#macos-runner-selection) when setting up or changing workflows, adopting the policy, or auditing relevant CI or release readiness. Include policy-only and review-only integrations, maintenance, and aggregate jobs.
