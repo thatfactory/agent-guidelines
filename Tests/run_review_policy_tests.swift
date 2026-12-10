@@ -66,6 +66,15 @@ func git(_ arguments: [String], at root: URL) throws -> String {
 
 /// Owns isolated, locally published policy tags and consumer repositories.
 struct Fixture {
+    /// Represents the hosted-only lifecycle installed before revision 2.
+    static let legacyLifecycle = """
+        <!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v1 -->
+        ## Pull Request Lifecycle
+
+        Use the configured hosted Codex review as the initial review.
+        <!-- END THATFACTORY PR LIFECYCLE CONTRACT v1 -->
+        """
+
     let root: URL
     let repository: URL
     let canonical: String
@@ -75,7 +84,10 @@ struct Fixture {
         root = manager.temporaryDirectory.appendingPathComponent("policy-tests-\(UUID().uuidString)")
         repository = root.appendingPathComponent("policy")
         canonical = try read(sourceRoot.appendingPathComponent("ReviewPolicy/Policy.md"))
-        try write(canonical, repository.appendingPathComponent("ReviewPolicy/Policy.md"))
+        let reviewer = canonical.components(separatedBy: "\n\n<!-- BEGIN THATFACTORY PR LIFECYCLE")[0]
+        try write(
+            reviewer + "\n\n" + Self.legacyLifecycle + "\n", repository.appendingPathComponent("ReviewPolicy/Policy.md")
+        )
         try write("1\n", repository.appendingPathComponent("ReviewPolicy/VERSION"))
         _ = try git(["init", "--quiet", "--object-format=sha1"], at: repository)
         _ = try git(["config", "user.name", "Policy test"], at: repository)
@@ -172,28 +184,49 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
-        "a new policy revision blocks old consumers while unrelated releases do not",
+        "policy revision 2 replaces the legacy lifecycle in both formats and profiles",
         {
             let fixture = try Fixture()
             defer { fixture.cleanup() }
-            let root = try fixture.consumer("consumer")
-            let first = try fixture.sync("update", root)
-            try require(first.status == 0, first.output)
+            var consumers: [(root: URL, profile: String)] = []
+            for format in ["sha1", "sha256"] {
+                for profile in ["full", "review-only"] {
+                    let root = try fixture.consumer("\(format)-\(profile)", full: profile == "full")
+                    _ = try git(["init", "--quiet", "--object-format=\(format)"], at: root)
+                    let first = try fixture.sync("update", root, profile: profile)
+                    try require(first.status == 0, first.output)
+                    let installed = try read(root.appendingPathComponent("AGENTS.md"))
+                    try require(installed.contains(Fixture.legacyLifecycle), "legacy contract was not installed")
+                    consumers.append((root, profile))
+                }
+            }
             try write("Unrelated guide change.\n", fixture.repository.appendingPathComponent("README.md"))
             _ = try git(["add", "."], at: fixture.repository)
             _ = try git(["commit", "--quiet", "-m", "Unrelated guide release"], at: fixture.repository)
-            let unchanged = try fixture.sync("check", root)
-            try require(unchanged.status == 0, unchanged.output)
+            for consumer in consumers {
+                let unchanged = try fixture.sync("check", consumer.root, profile: consumer.profile)
+                try require(unchanged.status == 0, unchanged.output)
+            }
             try write("2\n", fixture.repository.appendingPathComponent("ReviewPolicy/VERSION"))
+            try write(fixture.canonical, fixture.repository.appendingPathComponent("ReviewPolicy/Policy.md"))
             _ = try git(["add", "."], at: fixture.repository)
             _ = try git(["commit", "--quiet", "-m", "Policy two"], at: fixture.repository)
             _ = try git(["tag", "codex-review-v2"], at: fixture.repository)
-            let stale = try fixture.sync("check", root)
-            try require(stale.status != 0, "old revision accepted")
-            let updated = try fixture.sync("update", root)
-            try require(updated.status == 0, updated.output)
-            let checked = try fixture.sync("check", root)
-            try require(checked.status == 0, checked.output)
+            for consumer in consumers {
+                let stale = try fixture.sync("check", consumer.root, profile: consumer.profile)
+                try require(stale.status != 0, "old revision accepted")
+                let updated = try fixture.sync("update", consumer.root, profile: consumer.profile)
+                try require(updated.status == 0, updated.output)
+                let checked = try fixture.sync("check", consumer.root, profile: consumer.profile)
+                try require(checked.status == 0, checked.output)
+
+                let file = consumer.root.appendingPathComponent("AGENTS.md")
+                let installed = try read(file)
+                try require(!installed.contains(Fixture.legacyLifecycle), "legacy contract survived the update")
+                try write(installed + "\n" + Fixture.legacyLifecycle + "\n", file)
+                let duplicated = try fixture.sync("check", consumer.root, profile: consumer.profile)
+                try require(duplicated.status != 0 && duplicated.output.contains("duplicated"), duplicated.output)
+            }
         }
     ),
     (

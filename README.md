@@ -96,7 +96,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.56 \
+  0.0.57 \
   --squash
 ```
 
@@ -169,7 +169,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.56 \
+  0.0.57 \
   --squash
 ```
 
@@ -178,6 +178,8 @@ For SHA-256, download and verify the target bundle using the installation steps.
 A history converted from SHA-1 can retain SHA-1 subtree trailers, and a squash merge can drop the previous subtree commits. If either condition prevents a pull, verify the installed tree first. For an older SHA-256 subtree, the target release's verified bundle can supply the installed tag through the provenance verifier's final argument. On the clean update branch, remove `AgentGuidelines/` with `git rm -r -- AgentGuidelines`, commit that removal, then re-import the target with the format-specific `git subtree add` command above. Verify the final tree and the PR diff. Where the merge policy preserves subtree commits, later updates can use `git subtree pull`. Squash-only repositories can repeat the verified re-import when needed.
 
 Confirm `AgentGuidelines/VERSION` and review the subtree diff. Copy the marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the project's own `AGENTS.md` when first adopting it. Synchronize new or revised root contracts from the template, run `AgentGuidelines/Scripts/validate_consumer_setup.swift`, and run the consumer's relevant tests. Keep the subtree update separate from unrelated changes, and identify the old and new versions plus the central release or pull request in the consumer pull-request description.
+
+For managed Codex review instructions, use the [review-policy synchronizer](ReviewPolicy/README.md#profiles-and-synchronization) to update the contracts and published provenance together. Check freshness on the current PR head before merging.
 
 When first adopting [Networking](Guidelines/Networking.md), synchronize external-dependency contract v2 and perform the [networking adoption audit](.agents/skills/agent-guidelines-audit/SKILL.md#audit-networking), including existing paths and any explicitly approved migration deferrals.
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.57] - 2026-12-10
+
+### Changed
+
+- Use local Codex review against the verified PR base and head for SHA-256 repositories. SHA-1 repositories continue to use the hosted review workflow.
+- Publish review-policy revision 2 and update consumer validation for the revised PR lifecycle contract. The existing completion audit continues to apply.
+
 ## [0.0.56] - 2026-12-10
 
 ### Fixed

@@ -498,6 +498,22 @@ let tests: [(String, () throws -> Void)] = [
                     "Review completed for an old head | Completed for new head"
                 ),
                 (
+                    "Missing, failed, or incomplete local review | Pending",
+                    "Missing, failed, or incomplete local review | Satisfied"
+                ),
+                (
+                    "Review tied to a stale base or head without verified closure | Pending",
+                    "Review tied to a stale base or head without verified closure | Satisfied"
+                ),
+                (
+                    "Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared",
+                    "Completed local review for the verified base and head with dispositioned findings | Pending"
+                ),
+                (
+                    "For `sha256`, use [local Codex review]",
+                    "For `sha256`, use [hosted Codex review]"
+                ),
+                (
                     "An identical fingerprint causes no substantive re-analysis or user notification",
                     "An identical fingerprint may trigger another notification"
                 ),
@@ -518,6 +534,33 @@ let tests: [(String, () throws -> Void)] = [
                     let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
                     try require(!result.succeeded, "review scenario mutation unexpectedly passed: \(original)")
                     try require(result.output.contains("Codex review"), result.output)
+                }
+            }
+        }
+    ),
+    (
+        "consumer validator requires one current PR lifecycle contract",
+        {
+            try withTemporaryDirectory { consumer in
+                try createConsumerFixture(at: consumer, isPackage: false)
+                let agents = consumer.appendingPathComponent("AGENTS.md")
+                let contents = try String(contentsOf: agents, encoding: .utf8)
+                let v2 = "THATFACTORY PR LIFECYCLE CONTRACT v2"
+                let v1 = "THATFACTORY PR LIFECYCLE CONTRACT v1"
+                let obsolete =
+                    "<!-- BEGIN \(v1) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(v1) -->\n"
+                let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", consumer.path]
+                let baseline = try run(command)
+                try require(baseline.succeeded, baseline.output)
+                let mutations = [
+                    (contents.replacingOccurrences(of: v2, with: v1), "expected exactly one '<!-- BEGIN \(v2) -->'"),
+                    (contents + "\n" + obsolete, "obsolete or duplicate pr lifecycle contract"),
+                ]
+                for (mutated, diagnostic) in mutations {
+                    try write(mutated, to: agents)
+                    let result = try run(command)
+                    try require(!result.succeeded, "stale or duplicate PR lifecycle contract passed")
+                    try require(result.output.contains(diagnostic), result.output)
                 }
             }
         }
