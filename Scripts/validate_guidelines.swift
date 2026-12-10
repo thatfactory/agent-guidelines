@@ -694,8 +694,9 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
             "## Tooling and automation": "CI/CD tooling policy section",
             "## Private repository dependencies": "private repository dependency authentication section",
             "### Review policy runners": "required review-policy runner selection",
-            "route the entire required `Review policy` check through self-hosted runners":
-                "self-hosted review-policy path",
+            "Every GitHub Actions job that can run on macOS must use approved self-hosted macOS capacity":
+                "self-hosted macOS requirement",
+            "never approve untrusted fork workflows": "persistent runner fork protection",
             "every job it depends on through `needs`": "review-policy prerequisite coverage",
             "runs-on: [self-hosted, macOS]": "self-hosted aggregate check example",
             "Fastlane is forbidden": "forbidden delivery tooling",
@@ -1036,8 +1037,9 @@ func validateAuditSkill(_ errors: inout [String]) {
         "git ls-files": "tracked-file safety check",
         "CocoaPods or Carthage": "forbidden package-manager audit",
         "Guidelines/CICD.md": "shared CI/CD guide reference",
-        "## Audit review policy runners": "review-policy runner audit",
-        "Guidelines/CICD.md#review-policy-runners": "canonical review-policy runner guidance",
+        "## Audit macOS runner placement": "macOS runner audit",
+        "Guidelines/CICD.md#macos-runner-selection": "canonical macOS runner guidance",
+        "Scripts/validate_ci_runners.swift": "literal hosted macOS selector audit",
         "every transitive `needs` dependency": "review-policy runner dependency audit",
         "verify the actual runner assignment": "review-policy runner placement evidence",
         "missing runner evidence at the applicable stage blocks this audit": "runner audit stopping rule",
@@ -1097,6 +1099,9 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
             errors.append("ReviewPolicy/README.md: obsolete hosted review-policy bootstrap fallback")
         }
     }
+    validateExecutable(
+        root.appendingPathComponent("Scripts/validate_ci_runners.swift"), description: "CI runner validator",
+        errors: &errors)
     guard let guide = readText(pullRequestsGuideline, errors: &errors) else { return }
     let required = [
         "`git rev-parse --show-object-format`",

@@ -88,6 +88,7 @@ Before merge, rerun the latest published review-policy check, confirm no require
 Run:
 
 ```sh
+Scripts/validate_ci_runners.swift
 Scripts/validate_guidelines.swift
 Tests/run_tests.swift
 Tests/run_review_policy_tests.swift
@@ -111,3 +112,7 @@ When reviewing a consumer pull request, exclude `AgentGuidelines/**` from substa
 ## Repository review configuration
 
 Automatic Codex PR review is enabled. Use all PR authors and the opening/ready trigger, keep exhaustive review off, and keep separate Security Review manual. Apply the managed lifecycle and [review-policy integration](ReviewPolicy/README.md).
+
+## CI runner trust boundary
+
+Trusted pushes to this repository's branches produce the `Review policy` check for the exact PR head and for `main`. Release validation runs on trusted tag pushes. Use `[self-hosted, macOS, ARM64]` for these jobs. Keep GitHub approval required for all external contributors. Review a proposed fork change before bringing it onto a maintainer-controlled branch for validation. Never approve execution of fork workflows on persistent runners.

@@ -31,6 +31,10 @@ func run(_ arguments: [String], directory: URL = repositoryRoot) throws -> Comma
     process.currentDirectoryURL = directory
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
     process.arguments = arguments
+    var environment = ProcessInfo.processInfo.environment
+    environment["GIT_CONFIG_GLOBAL"] = "/dev/null"
+    environment["GIT_CONFIG_NOSYSTEM"] = "1"
+    process.environment = environment
     process.standardOutput = output
     process.standardError = output
     try process.run()
@@ -921,6 +925,38 @@ let tests: [(String, () throws -> Void)] = [
                     let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
                     try require(!result.succeeded, "review-policy runner drift unexpectedly passed in \(relativePath)")
                     try require(result.output.contains(diagnostic), result.output)
+                }
+            }
+        }
+    ),
+    (
+        "CI runner validator rejects literal hosted macOS selectors",
+        {
+            try withTemporaryDirectory { repository in
+                let workflow = repository.appendingPathComponent(".github/workflows/ci.yml")
+                let command = [script("Scripts/validate_ci_runners.swift"), repository.path]
+                let workflowPrefix = "name: CI\non: push\njobs:\n  validate:\n"
+                let conforming = """
+                      runs-on: [self-hosted, macOS, ARM64] # macos-latest is a hosted label
+                      steps:
+                        - run: |
+                            printf 'Example follows\\n'
+                            runs-on: macos-latest
+                    """
+                try write(workflowPrefix + conforming + "\n", to: workflow)
+                let baseline = try run(command)
+                try require(baseline.succeeded, baseline.output)
+                let violations = [
+                    ("    runs-on: macos-latest", "macos-latest"),
+                    ("    runs-on: ['macos-26-intel']", "macos-26-intel"),
+                    ("    runs-on:\n      labels: xcode-27", "xcode-27"),
+                    ("    runs-on: >-\n      macos-15", "macos-15"),
+                ]
+                for (selector, label) in violations {
+                    try write(workflowPrefix + selector + "\n", to: workflow)
+                    let result = try run(command)
+                    try require(result.status == 1, "hosted macOS selector unexpectedly passed: \(selector)")
+                    try require(result.output.contains("hosted macOS runner label '\(label)'"), result.output)
                 }
             }
         }

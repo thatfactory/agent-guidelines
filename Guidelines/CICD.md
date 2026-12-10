@@ -12,6 +12,16 @@
 - Do not place secrets in workflow files, logs, fixtures, or command arguments that may be echoed.
 - Keep release workflows separate from pull-request validation when their permissions differ.
 
+## macOS runner selection
+
+Every GitHub Actions job that can run on macOS must use approved self-hosted macOS capacity. Apply this to PR and default-branch CI, validators, reporting and aggregate jobs, maintenance, and releases. A portable job can run on macOS even when its current selector says `ubuntu-latest`. Reserve GitHub-hosted runners for a documented OS requirement that macOS cannot satisfy, such as a Linux container action or a Windows build.
+
+Select the repository's documented self-hosted macOS labels, verify the runner group grants access to the repository and workflow, and reuse a compatible job when practical. Busy or offline runners remain the configured target. If a job lacks approved compatible capacity, keep the affected validation blocked until the runner is available or the trust boundary is resolved.
+
+Allow only trusted code and workflow definitions onto persistent runners. For public repositories that use persistent runners, confirm GitHub requires approval for all external contributors and never approve untrusted fork workflows for that runner. Use trusted pushes to maintainer-controlled branches to validate reviewed changes, or use an approved disposable or ephemeral self-hosted macOS runner isolated from the persistent pool. A reviewed fork contribution can move to a trusted branch after a maintainer verifies the exact changes and workflow definitions. Preserve the [runner trust boundary](#private-repository-dependencies) and keep the required check pending until an eligible run passes.
+
+Run `Scripts/validate_ci_runners.swift` from a trusted guidelines checkout against the repository root before opening a PR and in CI. It rejects literal GitHub-hosted macOS runner labels in workflow selectors. For matrices, reusable workflows, custom groups, and jobs using another OS label, resolve the effective placement and platform requirement in the [completion audit](../.agents/skills/agent-guidelines-audit/SKILL.md#audit-macos-runner-placement).
+
 ## Runner toolchain
 
 Use the active Xcode and Swift toolchain supplied by the self-hosted runner. Log the selected developer directory, Xcode version/build, and Swift version so failures identify the actual environment. Let dependency resolution, compilation, tests, and required validation expose real incompatibilities after an update; a different version string alone must not fail a job.
@@ -69,15 +79,15 @@ Expose the installation token only to steps that resolve or build the private de
 
 The GitHub App's installation and repository selection are part of the security boundary. Consumer documentation must name the app variable and secret, list the private repositories the workflow requires, record the required `Contents: read` permission, and identify the jobs or steps that receive the token. Keep pull-request and protected-branch workflows consistent unless a documented trust boundary requires otherwise. Because `GIT_CONFIG_*` values are ordinary inherited environment variables, treat the credential-bearing resolve or build step and its complete subprocess tree as privileged. Tests, build scripts, SwiftPM plugins, and other code executed beneath that step must be trusted to receive read access to every repository in the token scope.
 
-Repository secrets are unavailable to workflows triggered by pull requests from forks. A repository that accepts fork-originated or otherwise untrusted pull requests must keep a secretless validation path or deliberately skip private-dependency jobs with an explicit, documented condition. Untrusted code must not execute on a persistent self-hosted runner that is later reused for credential-bearing work. Use an isolated disposable or ephemeral self-hosted runner, an appropriate GitHub-hosted runner where possible, or a separate runner pool or host that never subsequently receives secrets; otherwise skip the untrusted validation.
+Repository secrets are unavailable to workflows triggered by pull requests from forks under the standard fork restrictions. A repository that accepts fork-originated or otherwise untrusted pull requests must keep a secretless validation path or deliberately skip private-dependency jobs with an explicit, documented condition. Untrusted code must not execute on a persistent self-hosted runner that is later reused for credential-bearing work. Follow [macOS runner selection](#macos-runner-selection) and use an isolated disposable or ephemeral self-hosted runner for untrusted macOS-capable code. For other operating systems, use an appropriately isolated runner. Keep affected required validation blocked when isolated execution is unavailable.
 
 This trust rule is event-independent. Do not combine credentials with code that is not trusted at that privilege level under `pull_request`, `pull_request_target`, `issue_comment`, `workflow_run`, or another trigger. On self-hosted runners, do not expose the token to unrelated steps, caches, artifacts, logs, or persistent configuration; retain the action's default post-job token revocation.
 
 ## `ci-pr.yml`
 
-Projects using GitHub Actions should keep pull-request validation in `.github/workflows/ci-pr.yml`, triggered by `pull_request` events for `opened`, `synchronize`, and `reopened`.
+Projects using GitHub Actions should keep pull-request validation in `.github/workflows/ci-pr.yml`, triggered by `pull_request` events for `opened`, `synchronize`, and `reopened` where the runner can safely execute those events. When the [runner trust boundary](#macos-runner-selection) requires trusted branch pushes, document how the push workflow supplies the required check for the PR head.
 
-Apply the [required review-policy runner rules](#review-policy-runners) to the jobs that determine the `Review policy` result. Choose the runner for other jobs according to the repository's toolchain and trust requirements. Document self-hosted selectors under the repository's `Runner labels:`.
+Apply [macOS runner selection](#macos-runner-selection) to all jobs and document self-hosted selectors under the repository's `Runner labels:`.
 
 ### Runner labels:
 
@@ -93,7 +103,7 @@ A typical Swift package validates:
 
 An Xcode application validates its declared scheme and test plan. Use the same project/workspace, configuration, and platform assumptions documented for local development.
 
-Xcode projects and Swift packages must run on self-hosted macOS runners with the required Xcode, Swift toolchains, simulators, certificates, and signing environment. Do not use `macos-latest` for those jobs. For Xcode projects, test with `xcodebuild test` and explicit simulators, then validate compilation with `xcodebuild build CODE_SIGNING_ALLOWED=NO` across the supported platforms. For Swift packages, use Swift Package Manager commands such as `swift test` and `swift build`; packages do not require simulator selection, but may require the self-hosted signing environment for packaging or collection workflows. Generic jobs outside the [required review-policy path](#review-policy-runners) may use GitHub-hosted Linux or other suitable runners when they do not require Apple tooling. CI validates tests and compile health, not app-store distribution.
+Xcode projects and Swift packages must run on self-hosted macOS runners with the required Xcode, Swift toolchains, simulators, certificates, and signing environment. For Xcode projects, test with `xcodebuild test` and explicit simulators, then validate compilation with `xcodebuild build CODE_SIGNING_ALLOWED=NO` across the supported platforms. For Swift packages, use Swift Package Manager commands such as `swift test` and `swift build`. Packages may require the self-hosted signing environment for packaging or collection workflows. CI validates tests and compile health, not app-store distribution.
 
 ## `ci.yml`
 
@@ -101,15 +111,13 @@ Validation of merges to `main` should live in `.github/workflows/ci.yml`, trigge
 
 ## Required Review policy check
 
-Publish one GitHub Actions check named `Review policy` for every pull request to the default branch and every push to the default branch. Keep workflow-level path filters off the workflow that reports it so documentation-only and other small changes still receive the required check.
+Publish one GitHub Actions check named `Review policy` for each eligible PR head and every push to the default branch. A trusted branch push can publish the check for the PR head when the workflow uses that event for runner isolation. Keep workflow-level path filters off the workflow that reports it so documentation-only and other small changes still receive the required check.
 
 Run the [published policy validator](../ReviewPolicy/README.md#ci-and-freshness) alongside the repository's existing lint, test, and build jobs. A repository whose only validation is the policy validator can name that job `Review policy`. For workflows with multiple CI jobs, give the aggregate job this name and list every prerequisite by job ID, including the job that runs the policy validator. Keep the individual jobs visible in CI.
 
 ### Review policy runners
 
-When a repository has approved access to compatible self-hosted capacity, route the entire required `Review policy` check through self-hosted runners. This applies to the validator, the job that reports `Review policy`, and every job it depends on through `needs`, including reusable workflows and matrix jobs. It applies to policy-only repositories and to both pull-request and default-branch runs.
-
-Reuse a compatible self-hosted Swift job or add a dedicated one. Confirm each selector matches the runner's labels and that the runner group grants access to the repository and workflow. Apply the [runner trust boundary](#private-repository-dependencies) before selecting persistent infrastructure. A busy or offline runner remains the configured target. Any hosted job in this path requires an owner-approved exception documenting the exact job, the capability or trust constraint, and when to revisit it.
+Apply [macOS runner selection](#macos-runner-selection) to the validator, the job that reports `Review policy`, and every job it depends on through `needs`, including reusable workflows and matrix jobs. The Swift validator and the shell-only aggregate both run on self-hosted macOS. This applies to policy-only repositories and to both pull-request and default-branch runs.
 
 For example, when the required jobs use an approved macOS runner, the aggregate job also uses that runner pool:
 

@@ -48,7 +48,7 @@ Review the actual change rather than only checking whether files exist:
 - Check package configuration, CI/CD, Xcode project configuration, security-sensitive changes, and physical-device limitations when they are in scope. For every Xcode project, perform the project-settings audit below. Compare documented Swift and concurrency settings with the effective application and test-target settings; flag both redundant isolation annotations and missing annotations at compiler-verified boundaries.
 - Search for stale type names, superseded files, direct APIs forbidden by the new architecture, empty folders, and references to removed behavior.
 - Apply the shared [CI/CD guide](../../../Guidelines/CICD.md) to workflow and repository-automation changes. Search scripts, generated directories, workflow files, and documentation for fastlane adoption and treat it as forbidden without an exception path. Require focused ThatFactory tooling or repository-owned Swift scripts for CI/CD and delivery, and inspect new repository-owned executable scripts for compliance. For Swift-focused applications, games, and packages, accept Python or POSIX shell only when durable repository documentation identifies the missing Swift capability, exact script and task scope, runtime and dependency requirements, security and maintenance impact, validation method, and revisit or removal condition. Reject convenience, familiarity, shorter code, an existing interpreter, or another non-Swift script as justification. Treat every exception as narrow; the central `Scripts/swift_format.sh` wrapper is the retained documented exception for invoking Xcode's `swift-format` modes.
-- For pull-request or merge readiness, apply the root review and lifecycle contracts and [review-policy integration](../../../ReviewPolicy/README.md). Apply the [review policy runner audit](#audit-review-policy-runners) to the required check. Rerun the latest published policy check immediately before merge. Require a completed initial Codex review for its recorded head, or that review plus a recorded locally verified remediation-only delta; do not claim the newer head was bot-reviewed. Confirm no allowed review is pending, every thread is dispositioned and resolved, and no unresolved P0/P1 blocker remains. Treat P2/P3 observations as non-blocking and never request another review unless the owner explicitly authorizes it. Review-only adoption covers these contracts and their CI integration.
+- For pull-request or merge readiness, apply the root review and lifecycle contracts and [review-policy integration](../../../ReviewPolicy/README.md). Apply the [macOS runner audit](#audit-macos-runner-placement) to the required check. Rerun the latest published policy check immediately before merge. Require a completed initial Codex review for its recorded head, or that review plus a recorded locally verified remediation-only delta; do not claim the newer head was bot-reviewed. Confirm no allowed review is pending, every thread is dispositioned and resolved, and no unresolved P0/P1 blocker remains. Treat P2/P3 observations as non-blocking and never request another review unless the owner explicitly authorizes it. Review-only adoption covers these contracts and their CI integration.
 
 ## Audit package logging identity
 
@@ -82,13 +82,13 @@ Apply the [runner toolchain policy](../../../Guidelines/CICD.md#runner-toolchain
 | A supported package declares its minimum Swift tools version and language mode | Preserve the capability requirements |
 | An exact toolchain has a documented incompatibility or external requirement with evidence and a revisit condition | Accept only the scoped exception and report it |
 
-## Audit review policy runners
+## Audit macOS runner placement
 
-Apply the [review policy runner rules](../../../Guidelines/CICD.md#review-policy-runners) when setting up, adopting, or changing the required check and when auditing completion or merge readiness for a repository that uses it. Include policy-only and review-only integrations.
+Apply [macOS runner selection](../../../Guidelines/CICD.md#macos-runner-selection) when setting up or changing workflows, adopting the policy, or auditing relevant CI or release readiness. Include policy-only and review-only integrations, maintenance, and aggregate jobs.
 
-1. Trace the required check to its reporting job, the validator, and every transitive `needs` dependency. Resolve effective `runs-on` selectors through matrix values and reusable workflows for both the pull-request and default-branch events. Check group access and matching runner labels using repository or organization evidence.
-2. Before opening a PR, verify workflow selectors and runner eligibility. Before merging a routing change, verify the actual runner assignment on the candidate's successful PR check. After merge, verify the default-branch run before calling adoption complete. Record each relevant run and job, its commit, requested labels, and actual runner or runner group. A green check alone supplies no runner evidence.
-3. If an in-scope job uses hosted capacity despite the self-hosted requirement, verify the documented owner-approved exception. Unexplained hosted placement, a selector that cannot resolve to the authorized runner, or missing runner evidence at the applicable stage blocks this audit. Report a queue delay separately from a runner mismatch.
+1. Run `Scripts/validate_ci_runners.swift` from a trusted guidelines checkout with the repository root as its argument. Inspect all effective `runs-on` selectors through matrix values and reusable workflows. Trace the required check to its reporting job, the validator, and every transitive `needs` dependency. Verify the actual OS requirement for each hosted job.
+2. Verify runner group access, matching labels, and the trust boundary for each event before opening a PR. For public repositories using persistent runners, verify approval for all external contributors and the use of trusted repository branch pushes for PR head checks. Block any path that can dispatch an untrusted workflow or execute untrusted code on the persistent runner. Require documented isolation for any disposable runner used for untrusted code.
+3. Before merging a routing change, verify the actual runner assignment on the candidate's successful PR check. Verify the default-branch and release runs before calling the affected rollout complete. Record the run, job, commit, requested labels, and actual runner or runner group. Hosted execution of a macOS-capable job, unsafe runner access, or missing runner evidence at the applicable stage blocks this audit. Report a queue delay separately from a runner mismatch.
 
 ## Audit Swift package badges
 
@@ -350,7 +350,7 @@ Summarize:
 
 - the instruction and guideline areas audited;
 - consumer-integration validation and any drift found;
-- applicable `Review policy` runner selectors, actual job placement, and documented exceptions;
+- applicable macOS runner selectors, actual job placement, and runner trust evidence;
 - networking applicability, typed/native implementation evidence, exceptions or migration deferrals, and relevant validation;
 - `.gitignore` reconciliation, including added shared patterns and every accepted or unresolved project-specific entry;
 - findings fixed during the audit;

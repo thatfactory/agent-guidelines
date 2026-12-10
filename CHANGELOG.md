@@ -6,8 +6,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- Require compatible approved self-hosted runners for the full required `Review policy` check, including the validator, reporting job, and prerequisites. Record owner-approved hosted exceptions per job.
-- Audit effective runner selectors and verify actual placement on pull-request and default-branch runs. Include policy-only and review-only repositories.
+- Require self-hosted macOS runners for macOS-capable CI and release jobs, including the entire required `Review policy` path. Audit effective placement and protect persistent runners from untrusted workflows.
+- Reject literal GitHub-hosted macOS workflow selectors. Require the pinned review-policy action to run on self-hosted macOS.
 
 ## [0.0.57] - 2026-12-10
 
