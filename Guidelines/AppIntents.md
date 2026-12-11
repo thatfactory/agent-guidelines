@@ -1,6 +1,8 @@
 # App Intents
 
-Use App Intents when a product wants people to perform a meaningful app action or find app content from a system surface. Start with the task and the surface it serves, such as a shortcut that adds an item or a Spotlight result that opens one. Match an Apple-defined schema where its semantics fit the product and the supported OS versions. Schemas give Siri and Apple Intelligence a common description of an action or entity. [App Intents](https://developer.apple.com/documentation/appintents) · [App schema domains](https://developer.apple.com/documentation/appintents/app-schema-domains)
+Consider App Intents when a product wants people to perform a meaningful app action or find app content from a system surface. Start with the task and the surface it serves, such as a shortcut that adds an item or a Spotlight result that opens one. Match an Apple-defined schema where its semantics fit the product and the supported OS versions. Schemas give Siri and Apple Intelligence a common description of an action or entity. [App Intents](https://developer.apple.com/documentation/appintents) · [App schema domains](https://developer.apple.com/documentation/appintents/app-schema-domains)
+
+Apply the implementation and verification steps below to the actions and surfaces the product chooses to offer. [Optional platform capabilities](Development.md#optional-platform-capabilities)
 
 ## Model the action and its data
 

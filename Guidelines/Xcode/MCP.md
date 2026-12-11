@@ -50,7 +50,7 @@ Discover the tools exposed by the active Xcode server. Tool prefixes and exact n
 
 Discover the installed skills and read the references relevant to the task before applying SDK-specific changes. These names are discovery hints from current Xcode exports, not guarantees that a host exposes a skill or tool with that exact name. If a relevant skill is unavailable, use current official Apple documentation and report any unresolved limitation.
 
-The [reviewed import history](../../XcodeSkills/history.json) identifies the source build and each skill’s fingerprint. Start with the linked sections when that skill changes. Each row describes where the repository keeps the corresponding decisions.
+The [reviewed import history](../../XcodeSkills/history.json) identifies the source build and each skill’s fingerprint. Start with the linked sections when that skill changes. Each row identifies shared documentation to review. Consumer adoption follows the [optional platform capabilities policy](../Development.md#optional-platform-capabilities).
 
 | Exported skill | Guides and sections to review |
 | --- | --- |

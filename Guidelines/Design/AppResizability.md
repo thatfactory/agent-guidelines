@@ -1,5 +1,7 @@
 # App Resizability
 
+Apply this guide to the window configurations the product supports or the owner wants to add. General resizing and Duo-specific readiness can have different scopes. [Optional platform capabilities](../Development.md#optional-platform-capabilities)
+
 A person can fold an iPhone Duo while editing, resize an iPad window while a sheet is open, or move a window to another display. Design for a change in the space available to the current scene while the task is in progress. Apple describes how the linked SDK affects Duo layout, including vertical bars for apps built with the iOS 27.1 SDK or later. [Prepare your app for iPhone Duo](https://developer.apple.com/iphone-duo/prepare/)
 
 ## Layout and scene ownership
@@ -12,6 +14,6 @@ A person can fold an iPhone Duo while editing, resize an iPad window while a she
 
 ## Runtime verification
 
-Start a representative task with visible state, such as a selected document or unsaved text. Move from narrow to wide and back in the same running scene. Check the content, focus, selection, editing state and access to primary actions after each transition. Exercise relevant Dynamic Type sizes, long translations and constrained toolbar overflow.
+Start a representative task with visible state, such as a selected document or unsaved text. Move between the supported narrow and wide sizes and back in the same running scene. Check the content, focus, selection, editing state and access to primary actions after each transition. Exercise relevant Dynamic Type sizes, long translations and constrained toolbar overflow.
 
 For Duo readiness, exercise folded and unfolded presentations in the Duo simulator or on an authorized device, including a bar that changes placement. A resizable simulator can establish general window behavior. Record the SDK, destination, transitions, observed result and any Duo-specific behavior still unverified. Follow the [device interaction guide](../Xcode/DeviceInteraction.md) for session ownership and evidence.

@@ -7,7 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Add the `import-xcode-skills` maintainer skill, a versioned inventory of the 11 skills exported by Xcode 27.2 (27B52), and a map from each skill to the guides to review on the next import.
-- Add guides for live window resizing and iPhone Duo, App Intents system integration, and document-based SwiftUI apps. The consumer audit checks changed resizable layouts and App Intents on their applicable surfaces.
+- Add guides for live window resizing and iPhone Duo, App Intents system integration, and document-based SwiftUI apps. Feature adoption is optional. The consumer audit checks only the integrations and window configurations within the product’s supported or requested scope.
 
 ### Changed
 
