@@ -49,7 +49,7 @@ Keep each subtree update in its own commit. In the pull-request description, sta
 
 ## Completion audit
 
-For runtime UI verification, follow [Device Hub, physical devices, and simulators](Xcode/DeviceInteraction.md) together with the consumer's local environment constraints. Plan the observable outcome and cleanup before starting a session.
+For meaningful UI changes, complete [visual verification before review](Xcode/MCP.md#visual-verification-before-review). For runtime interaction, follow [Device Hub, physical devices, and simulators](Xcode/DeviceInteraction.md) together with the consumer's local environment constraints. Plan the observable outcome and cleanup before starting a session.
 
 Before claiming implementation is complete, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release, invoke `$agent-guidelines-audit`.
 

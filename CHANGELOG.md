@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.65] - 2026-12-11
+
+### Changed
+
+- Require visual comparison with a supplied design or acceptance criteria before submitting meaningful UI changes for independent review. The completion audit checks the affected supported platforms, runtime interactions and evidence from corrected states alongside the normal automated tests.
+- Bring SDK declaration, availability, deprecation and concurrency checks together in the Xcode guide. Document the optional headless MCP workflow and how agents discover the capabilities of their active session.
+
 ## [0.0.64] - 2026-12-11
 
 ### Added

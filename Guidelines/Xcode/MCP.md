@@ -2,7 +2,7 @@
 
 Use Xcode as the primary source for Apple documentation, project knowledge, builds, tests, previews, simulator/device interaction, and diagnostics.
 
-Apple documents external agent access through [`xcrun mcpbridge`](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode). Xcode must be open with the relevant project or package, and external-agent access must be enabled in Xcode settings.
+External agents connect through `xcrun mcpbridge`. In an interactive Xcode session, enable external-agent access in Xcode settings and open the relevant project or package. [Giving external agents access to Xcode](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
 
 ## Codex and Xcode
 
@@ -29,7 +29,13 @@ Codex reads the task, repository instructions and relevant design, edits the che
                        └─────────────────────┘   └─────────────────────┘   └─────────────────────┘
 ```
 
-For a new connection, enable external agent access in Xcode and register Apple's bridge with `codex mcp add xcode -- xcrun mcpbridge`. Use `codex mcp list` and inspect the tools the active project exposes. For UI work, exercise the changed interaction before reporting what the person will see. [Apple’s external agent setup](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
+For a new Codex connection, register Apple's bridge with `codex mcp add xcode -- xcrun mcpbridge`. Use `codex mcp list` and inspect the tools the active project exposes. For UI work, exercise the changed interaction before reporting what the person will see. [Apple’s external agent setup](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
+
+### Optional headless Xcode MCP
+
+On a host configured for unattended work, Xcode can serve a workspace without an open IDE window. Apple introduced this mode as a preview in Xcode 27. Check `xcrun mcp-server --help` in the selected installation. Use `xcrun mcp-server status` to inspect the configured mode and the workspaces it serves. On an enabled host, `xcrun mcp-server open <workspace-or-project>` loads the intended workspace. Codex still connects through `mcpbridge`. Discover the tools exposed in that session before choosing how to build, preview or interact with the app. [Xcode 27 release notes](https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes)
+
+Enabling headless mode and granting access to agents or folders are host administration decisions. Use the existing interactive setup unless the owner has authorized unattended operation. Keep approvals scoped to the agent and workspace needed for the task.
 
 ## Tool priority
 
@@ -41,8 +47,8 @@ Discover the tools exposed by the active Xcode server. Tool prefixes and exact n
 
 ## Documentation lookup
 
-- Search current Apple documentation before using an API whose signature, availability, behavior, or replacement may have changed.
-- Prefer the documentation returned by the installed Xcode toolchain for SDK-sensitive work.
+- When introducing or replacing an Apple framework API, verify its declaration in the selected SDK or current Apple documentation. Check the owning framework, signature, platform availability against the affected deployment targets, deprecation or replacement, and concurrency annotations that govern the call site. Build the affected targets using their actual isolation settings. Follow the [Swift isolation guidance](../Swift/Swift.md#state-and-isolation) when crossing actor boundaries.
+- Prefer documentation from the installed toolchain for SDK-sensitive decisions. When a newer API needs a fallback, verify both paths on the supported configurations.
 - Use Xcode-provided skills for specialized current workflows such as SwiftUI modernization, security auditing, device interaction, and C bounds safety.
 - Distill durable project policy into local documentation; do not copy an exported Apple skill into a repository.
 
@@ -78,7 +84,17 @@ Inspect the selected toolchain’s `xctrace` help, choose an Instruments templat
 - Build the smallest relevant target or scheme first.
 - Read Xcode diagnostics and fix the first root failure before retrying broadly.
 - Run focused tests before the full affected suite.
-- Keep the project open and active throughout a multi-step Xcode MCP workflow.
+- Keep the intended workspace loaded in the active MCP session throughout project operations.
+
+## Visual verification before review
+
+A meaningful change to what people see or how they interact requires visual verification before the completion handoff or a ready-for-review PR. This includes changes to layout, styling, navigation, focus and presentation. A code-only refactor with no expected visual or interaction change can use the normal engineering checks.
+
+1. During planning, identify the affected supported platforms, states and acceptance criteria. When a Figma frame, design specification or reference image is supplied, use the relevant state and platform variant as the comparison target. Otherwise use the stated requirements and established platform behavior.
+2. Implement the change, build the affected targets and run the applicable lint and automated tests, including existing snapshot and UI tests. Then inspect the rendered result for each affected supported platform. A representative preview or actual rendered snapshot can establish a static layout or styling change. Use a simulator or authorized device when previews are unavailable or the behavior requires interaction.
+3. Exercise the changed interaction from its starting state through its visible result. For example, when a shared control changes on iPhone and tvOS, compare its appearance on both. If the change affects tvOS focus, move focus with the remote, select the control, and verify where focus lands afterward.
+4. Compare the observed UI with the reference or acceptance criteria. Check the affected details, such as text wrapping, control hierarchy, state transitions or action reachability. Preserve [system-owned control placement](../Swift/SwiftUI.md#system-control-placement) when a mockup depicts a different position. Correct in-scope discrepancies, rerun affected tests, and inspect the corrected state before requesting independent review.
+5. In the PR or handoff, identify the comparison target, build and destination, states exercised, and what the rendered evidence showed. Use a sanitized screenshot, preview, recording or concise observation appropriate to the change. If a required comparison could not be performed, record the exact missing evidence and keep that verification open.
 
 ## SwiftUI previews
 
