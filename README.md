@@ -96,7 +96,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.61 \
+  0.0.62 \
   --squash
 ```
 
@@ -171,7 +171,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.61 \
+  0.0.62 \
   --squash
 ```
 
@@ -201,7 +201,7 @@ Alternatively, explicitly provide `AgentGuidelines/.agents/skills/xcode-upgrade/
 
 ## Maintain the source of truth
 
-Use the repository-local [`update-agent-guidelines` skill](.agents/skills/update-agent-guidelines/SKILL.md) with a request such as `$update-agent-guidelines include/update the rule that ...`. It chooses the guide, asks whether to add audit coverage when that choice is missing, and prepares the next version's metadata. Explicit invocation also authorizes the scoped PR, merge after required approval and green CI, and release; narrower instructions such as draft-only or no release take precedence. Consumer adoption remains separate.
+Use the repository-local [`update-agent-guidelines` skill](.agents/skills/update-agent-guidelines/SKILL.md) with a request such as `$update-agent-guidelines include/update the rule that ...`. It chooses the guide and prepares the next version's metadata. When the audit choice is open, it recommends whether to add coverage, explains why, and asks for the owner's decision. Explicit invocation also authorizes the scoped PR, merge after required approval and green CI, and release; narrower instructions such as draft-only or no release take precedence. Consumer adoption remains separate.
 
 The skill is discoverable when working in this central checkout. For a consumer on an older release, open a chat in the central checkout or explicitly supply the path to its `.agents/skills/update-agent-guidelines/SKILL.md` with the request; updating the consumer subtree is not a prerequisite. For use across repositories, the user can install the skill independently with Codex's skill installer from `thatfactory/agent-guidelines`, path `.agents/skills/update-agent-guidelines`, at a published tag. Do not implicitly install it or alter global configuration as part of a guideline change.
 

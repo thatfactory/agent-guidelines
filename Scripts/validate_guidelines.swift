@@ -1112,7 +1112,8 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
         "`git status --porcelain=v1`",
         "verify `git rev-parse HEAD` matches the PR's full head commit ID",
         "confirm the fetched ref resolves to the same base commit",
-        "`codex review --base refs/remotes/origin/main`",
+        "codex review -c 'model=\"gpt-6.2-sol\"' -c 'review_model=\"gpt-6.2-sol\"'",
+        "-c 'model_reasoning_effort=\"high\"' --base refs/remotes/origin/main",
         "full base and head commit IDs, outcome, and P0/P1 dispositions",
         "codex_review_configuration = enabled | disabled | unknown",
         "codex_review_execution = not_started | scheduled | processing | completed",
@@ -1141,6 +1142,7 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
     }
     let outcomes = [
         "Missing, failed, or incomplete local review | Pending",
+        "Model or effort differs from policy or lacks run evidence | Pending",
         "Review tied to a stale base or head without verified closure | Pending",
         "Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared",
         "Enabled with a current-head processing signal | `processing` | Pending",

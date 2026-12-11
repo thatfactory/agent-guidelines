@@ -506,6 +506,10 @@ let tests: [(String, () throws -> Void)] = [
                     "Missing, failed, or incomplete local review | Satisfied"
                 ),
                 (
+                    "Model or effort differs from policy or lacks run evidence | Pending",
+                    "Model or effort differs from policy or lacks run evidence | Satisfied"
+                ),
+                (
                     "Review tied to a stale base or head without verified closure | Pending",
                     "Review tied to a stale base or head without verified closure | Satisfied"
                 ),
@@ -549,15 +553,18 @@ let tests: [(String, () throws -> Void)] = [
                 try createConsumerFixture(at: consumer, isPackage: false)
                 let agents = consumer.appendingPathComponent("AGENTS.md")
                 let contents = try String(contentsOf: agents, encoding: .utf8)
-                let v2 = "THATFACTORY PR LIFECYCLE CONTRACT v2"
-                let v1 = "THATFACTORY PR LIFECYCLE CONTRACT v1"
+                let current = "THATFACTORY PR LIFECYCLE CONTRACT v3"
+                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v2"
                 let obsolete =
-                    "<!-- BEGIN \(v1) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(v1) -->\n"
+                    "<!-- BEGIN \(previous) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(previous) -->\n"
                 let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", consumer.path]
                 let baseline = try run(command)
                 try require(baseline.succeeded, baseline.output)
                 let mutations = [
-                    (contents.replacingOccurrences(of: v2, with: v1), "expected exactly one '<!-- BEGIN \(v2) -->'"),
+                    (
+                        contents.replacingOccurrences(of: current, with: previous),
+                        "expected exactly one '<!-- BEGIN \(current) -->'"
+                    ),
                     (contents + "\n" + obsolete, "obsolete or duplicate pr lifecycle contract"),
                 ]
                 for (mutated, diagnostic) in mutations {

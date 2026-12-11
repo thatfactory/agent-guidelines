@@ -64,6 +64,10 @@ For SHA-256, inspect the repository-specific cloud setting or obtain a dated con
 
 A local declaration of intent, a successful local review, a green policy check, and a quiet PR cannot establish the cloud setting. Keep the setup finding separate from the PR's local review result.
 
+## Audit local PR review evidence
+
+When a PR relies on a completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review), verify that its PR record identifies the model and reasoning effort observed in that run and meets the linked policy for the reviewed base and head. Missing, mismatched, or unverified model or effort leaves the review gate pending. Reuse the existing run evidence. This check applies at review verification and merge readiness, after the review has run.
+
 ## Audit package logging identity
 
 1. Apply [Logging](../../../Guidelines/Logging.md#package-emoji) to every in-scope Swift package that emits logs. Compare its locally documented canonical emoji and stable subsystem with the package-local logging gateway and emitted output. Inspect the prefix and subsystem used by production call sites and verify representative output with a local formatter or sink test or a local capture. Missing local evidence or a mismatch blocks every package that emits logs.
