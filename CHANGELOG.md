@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.62] - 2026-12-11
+
+### Changed
+
+- Pin local Codex PR reviews to GPT-6.2 Sol with High reasoning by default and optional Extra High. Review-policy revision 3 requires the observed model and effort in the PR record. The completion audit checks that evidence when a PR relies on local review.
+- Include a recommendation and its rationale when the guidelines update skill asks the owner to choose audit coverage.
+
 ## [0.0.61] - 2026-12-11
 
 ### Changed
