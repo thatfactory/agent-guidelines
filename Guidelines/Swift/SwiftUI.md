@@ -166,7 +166,7 @@ Apple's [iOS Memory Deep Dive](https://developer.apple.com/videos/play/wwdc2018/
 - Use `#Preview`.
 - Use `@Previewable` for interactive preview state when appropriate.
 - Keep preview fixtures deterministic and lightweight.
-- After UI changes, follow [Xcode MCP and visual verification](../Xcode/MCP.md) when runtime verification adds meaningful confidence.
+- For meaningful UI changes, complete [visual verification before review](../Xcode/MCP.md#visual-verification-before-review). Use a representative preview for static appearance and exercise changed behavior on a supported runtime.
 
 ## Localization
 
