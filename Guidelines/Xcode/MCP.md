@@ -4,6 +4,26 @@ Use Xcode as the primary source for Apple documentation, project knowledge, buil
 
 Apple documents external agent access through [`xcrun mcpbridge`](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode). Xcode must be open with the relevant project or package, and external-agent access must be enabled in Xcode settings.
 
+## Codex and Xcode
+
+Codex reads the task, repository instructions and relevant design, edits the checkout, and decides what evidence each change needs. Xcode provides Apple tools for the open project. Codex uses their results to fix discrepancies and prepare the verified change for review.
+
+```text
+Requirements, design, AGENTS.md
+               │
+               v
+       ┌─────────────────┐        xcrun mcpbridge       ┌────────────────────────┐
+       │      Codex      │──── project tool request ───>│         Xcode          │
+       │ Plan, edit,     │                              │ Docs, build, tests,    │
+       │ inspect, revise │<── diagnostics and evidence ─│ previews, device tools │
+       └─────────────────┘                              └────────────────────────┘
+               │
+               v
+        Reviewed change via PR and CI
+```
+
+For a new connection, enable external agent access in Xcode and register Apple's bridge with `codex mcp add xcode -- xcrun mcpbridge`. Use `codex mcp list` and inspect the tools the active project exposes. For UI work, exercise the changed interaction before reporting what the person will see. [Apple’s external agent setup](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
+
 ## Tool priority
 
 1. Use Xcode MCP for Apple documentation search and operations on an open Xcode project or package.
@@ -16,23 +36,34 @@ Discover the tools exposed by the active Xcode server. Tool prefixes and exact n
 
 - Search current Apple documentation before using an API whose signature, availability, behavior, or replacement may have changed.
 - Prefer the documentation returned by the installed Xcode toolchain for SDK-sensitive work.
-- Use Xcode-provided skills for specialized current workflows such as SwiftUI modernization, localization, security auditing, device interaction, and C bounds safety.
+- Use Xcode-provided skills for specialized current workflows such as SwiftUI modernization, security auditing, device interaction, and C bounds safety.
 - Distill durable project policy into local documentation; do not copy an exported Apple skill into a repository.
 
 ### Specialized skill selection
 
 Discover the installed skills and read the references relevant to the task before applying SDK-specific changes. These names are discovery hints from current Xcode exports, not guarantees that a host exposes a skill or tool with that exact name. If a relevant skill is unavailable, use current official Apple documentation and report any unresolved limitation.
 
-| Task | Relevant Xcode skill |
-| --- | --- |
-| SwiftUI structure, data flow, identity, or modernization | `swiftui-specialist`; `swiftui-whats-new-27` for SDK 27 source and API changes |
-| Window resizing, scene lifecycle, local geometry, or changing safe areas | `app-resizability` |
-| App Intents, entities, queries, or Shortcuts | `app-intents-specialist`; `app-intents-whats-new-27` for release-specific adoption |
-| Document-based SwiftUI open, edit, save, export, or migration | `building-document-based-swiftui-applications` |
-| XCTest migration or Swift Testing modernization | `modernize-tests` |
-| Profiling, trace inspection, or hang diagnosis | `xctrace` |
+The [reviewed import history](../../XcodeSkills/history.json) identifies the source build and each skill’s fingerprint. Start with the linked sections when that skill changes. Each row describes where the repository keeps the corresponding decisions.
 
-Keep adoption scoped to the requested work and deployment targets. For profiling, inspect the selected toolchain's command help before relying on `xctrace` subcommands or flags, and capture the workload being diagnosed; an idle trace is not performance evidence. A newer exported skill does not authorize a whole-repository migration, higher deployment targets, or changes to consumer exceptions.
+| Exported skill | Guides and sections to review |
+| --- | --- |
+| `adopt-c-bounds-safety` | [C-family interoperability](../Swift/Swift.md#c-family-interoperability) for pointer contracts and incremental adoption |
+| `app-intents-specialist` | [App Intents](../AppIntents.md) for actions, entities and execution, [Localization](../Localization.md) for system-facing text |
+| `app-intents-whats-new-27` | [App Intents](../AppIntents.md) for schema and runtime availability, [system-surface verification](../AppIntents.md#verify-the-promised-system-surface) for AppIntentsTesting and discovery |
+| `app-resizability` | [App resizability](../Design/AppResizability.md) for scene geometry and live resizing, [SwiftUI](../Swift/SwiftUI.md#system-control-placement) for adaptive bars |
+| `audit-xcode-security-settings` | [Xcode security audits](Security.md) for target-specific assessment and [project settings](ProjectSettings.md) for the shared baseline |
+| `building-document-based-swiftui-applications` | [Document-based SwiftUI apps](../Swift/DocumentApps.md) for document ownership, coordinated I/O, autosave and migration |
+| `device-interaction` | [Device interaction](DeviceInteraction.md) for session ownership, targeting and evidence, [SwiftUI](../Swift/SwiftUI.md#required-interaction-evidence) for presentation scenarios |
+| `modernize-tests` | [Unit and integration testing](../Testing/UnitTesting.md) for framework choice, suite lifecycle, confirmations and concurrency |
+| `swiftui-specialist` | [SwiftUI](../Swift/SwiftUI.md) for identity and data flow, [Animations](../Design/Animations.md) for motion, [Localization](../Localization.md) for strings, bundles and layout |
+| `swiftui-whats-new-27` | [Modern APIs and scope](../Swift/SwiftUI.md#modern-apis-and-scope) for migration, [system control placement](../Swift/SwiftUI.md#system-control-placement) for toolbar overflow |
+| `xctrace` | [Profiling](#profiling) for selecting and interpreting a trace, [image rendering](../Swift/SwiftUI.md#image-rendering) for measuring an affected workload |
+
+Translation also uses Xcode’s localization coordinator and String Catalog tools. Consult the [translation workflow](../Localization.md#agent-workflow) when those tools or the localization references in a mapped skill change.
+
+### Profiling
+
+Inspect the selected toolchain’s `xctrace` help, choose an Instruments template for the symptom and record the affected interaction. Match the trace interval to the observed delay. For a hang, distinguish a busy main thread from one waiting on work before attributing the cause. Repeat the same workload to verify a fix. Keep SDK adoption and profiling scoped to the task and supported targets.
 
 ## Project operations
 
