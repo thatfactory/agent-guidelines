@@ -1142,6 +1142,7 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
     }
     let outcomes = [
         "Missing, failed, or incomplete local review | Pending",
+        "CLI was stale at review start or version evidence is missing | Pending",
         "Model or effort differs from policy or lacks run evidence | Pending",
         "Review tied to a stale base or head without verified closure | Pending",
         "Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared",

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.63] - 2026-12-11
+
+### Changed
+
+- Require the executable used for a local PR review to match OpenAI’s latest stable Codex CLI release at review start. Review-policy revision 4 and the completion audit require the installed version, upstream release, and check time in the PR record.
+
 ## [0.0.62] - 2026-12-11
 
 ### Changed

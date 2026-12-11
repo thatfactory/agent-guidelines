@@ -506,6 +506,10 @@ let tests: [(String, () throws -> Void)] = [
                     "Missing, failed, or incomplete local review | Satisfied"
                 ),
                 (
+                    "CLI was stale at review start or version evidence is missing | Pending",
+                    "CLI was stale at review start or version evidence is missing | Satisfied"
+                ),
+                (
                     "Model or effort differs from policy or lacks run evidence | Pending",
                     "Model or effort differs from policy or lacks run evidence | Satisfied"
                 ),
@@ -553,8 +557,8 @@ let tests: [(String, () throws -> Void)] = [
                 try createConsumerFixture(at: consumer, isPackage: false)
                 let agents = consumer.appendingPathComponent("AGENTS.md")
                 let contents = try String(contentsOf: agents, encoding: .utf8)
-                let current = "THATFACTORY PR LIFECYCLE CONTRACT v3"
-                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v2"
+                let current = "THATFACTORY PR LIFECYCLE CONTRACT v4"
+                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v3"
                 let obsolete =
                     "<!-- BEGIN \(previous) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(previous) -->\n"
                 let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", consumer.path]
