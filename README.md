@@ -96,7 +96,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.62 \
+  0.0.63 \
   --squash
 ```
 
@@ -171,7 +171,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.62 \
+  0.0.63 \
   --squash
 ```
 

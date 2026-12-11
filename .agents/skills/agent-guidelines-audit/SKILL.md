@@ -66,7 +66,7 @@ A local declaration of intent, a successful local review, a green policy check, 
 
 ## Audit local PR review evidence
 
-When a PR relies on a completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review), verify that its PR record identifies the model and reasoning effort observed in that run and meets the linked policy for the reviewed base and head. Missing, mismatched, or unverified model or effort leaves the review gate pending. Reuse the existing run evidence. This check applies at review verification and merge readiness, after the review has run.
+When a PR relies on a completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review), verify that its PR record identifies the model and reasoning effort observed in that run and meets the linked policy for the reviewed base and head. Check that the PR also records the version of the executable used, the upstream stable release tag, and the UTC check time at review start. Compare the recorded versions for that run, including when a newer release has appeared since. A stale executable, missing version evidence, or an unverified model or effort leaves the review gate pending. Reuse the existing run evidence. This check applies at review verification and merge readiness, after the review has run.
 
 ## Audit package logging identity
 

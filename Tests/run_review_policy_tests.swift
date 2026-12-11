@@ -228,6 +228,7 @@ let tests: [(String, () throws -> Void)] = [
                 let installed = try read(file)
                 try require(
                     installed.contains("gpt-6.2-sol") && installed.contains("`xhigh`"), "local model policy missing")
+                try require(installed.contains("latest stable Codex CLI release"), "CLI freshness policy missing")
                 try require(!installed.contains(Fixture.legacyLifecycle), "legacy contract survived the update")
                 try write(installed + "\n" + Fixture.legacyLifecycle + "\n", file)
                 let duplicated = try fixture.sync("check", consumer.root, profile: consumer.profile)
