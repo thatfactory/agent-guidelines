@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.61] - 2026-12-11
+
+### Changed
+
+- Require a documented exception for each GitHub-hosted job. The runner validator checks the workflow filename, job ID, reason, and revisit condition. The completion audit verifies the reason, scope, and actual placement.
+- Document provider-mandated npm trusted publishing and a read-only wait that frees the only runner needed for validation. Consumers adopt enforcement by updating the review-policy action pin together with their exception records.
+
 ## [0.0.60] - 2026-12-10
 
 ### Added

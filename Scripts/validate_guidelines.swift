@@ -694,8 +694,9 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
             "## Tooling and automation": "CI/CD tooling policy section",
             "## Private repository dependencies": "private repository dependency authentication section",
             "### Review policy runners": "required review-policy runner selection",
-            "Every GitHub Actions job that can run on macOS must use approved self-hosted macOS capacity":
+            "Every job that can run on macOS uses approved self-hosted macOS":
                 "self-hosted macOS requirement",
+            ".github/hosted-runner-exceptions.json": "job-specific exception record",
             "never approve untrusted fork workflows": "persistent runner fork protection",
             "every job it depends on through `needs`": "review-policy prerequisite coverage",
             "runs-on: [self-hosted, macOS]": "self-hosted aggregate check example",
@@ -1039,7 +1040,8 @@ func validateAuditSkill(_ errors: inout [String]) {
         "Guidelines/CICD.md": "shared CI/CD guide reference",
         "## Audit macOS runner placement": "macOS runner audit",
         "Guidelines/CICD.md#macos-runner-selection": "canonical macOS runner guidance",
-        "Scripts/validate_ci_runners.swift": "literal hosted macOS selector audit",
+        "Scripts/validate_ci_runners.swift": "runner validation command",
+        ".github/hosted-runner-exceptions.json": "hosted job exception audit",
         "every transitive `needs` dependency": "review-policy runner dependency audit",
         "verify the actual runner assignment": "review-policy runner placement evidence",
         "missing runner evidence at the applicable stage blocks this audit": "runner audit stopping rule",

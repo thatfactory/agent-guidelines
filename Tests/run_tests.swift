@@ -930,34 +930,137 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
-        "CI runner validator rejects literal hosted macOS selectors",
+        "runner validation binds exceptions to executing jobs and rejects undocumented placement",
         {
             try withTemporaryDirectory { repository in
-                let workflow = repository.appendingPathComponent(".github/workflows/ci.yml")
+                let workflows = repository.appendingPathComponent(".github/workflows")
+                let publish = workflows.appendingPathComponent("publish.yml")
+                let records = repository.appendingPathComponent(".github/hosted-runner-exceptions.json")
                 let command = [script("Scripts/validate_ci_runners.swift"), repository.path]
-                let workflowPrefix = "name: CI\non: push\njobs:\n  validate:\n"
-                let conforming = """
-                      runs-on: [self-hosted, macOS, ARM64] # macos-latest is a hosted label
-                      steps:
-                        - run: |
-                            printf 'Example follows\\n'
-                            runs-on: macos-latest
+                let prefix = "on: push\njobs:\n"
+                let jobs = """
+                      publish:
+                        runs-on: ubuntu-latest
+                      wait-for-candidate:
+                        runs-on: ubuntu-latest
                     """
-                try write(workflowPrefix + conforming + "\n", to: workflow)
-                let baseline = try run(command)
-                try require(baseline.succeeded, baseline.output)
-                let violations = [
-                    ("    runs-on: macos-latest", "macos-latest"),
-                    ("    runs-on: ['macos-26-intel']", "macos-26-intel"),
-                    ("    runs-on:\n      labels: xcode-27", "xcode-27"),
-                    ("    runs-on: >-\n      macos-15", "macos-15"),
-                ]
-                for (selector, label) in violations {
-                    try write(workflowPrefix + selector + "\n", to: workflow)
+                func check(_ diagnostics: [String] = []) throws {
                     let result = try run(command)
-                    try require(result.status == 1, "hosted macOS selector unexpectedly passed: \(selector)")
-                    try require(result.output.contains("hosted macOS runner label '\(label)'"), result.output)
+                    try require(result.succeeded == diagnostics.isEmpty, result.output)
+                    for text in diagnostics { try require(result.output.contains(text), result.output) }
                 }
+                let npm =
+                    #"{"reason":"npm trusted publishing requires hosted OIDC.","revisitWhen":"npm supports our runner."}"#
+                let wait =
+                    #"{"reason":"Polling would occupy the only Mac that validates the candidate.","revisitWhen":"Additional capacity is available."}"#
+                try write(prefix + jobs, to: publish)
+                try check(["job 'publish' needs", "job 'wait-for-candidate' needs"])
+                try write(#"{"publish.yml":{"publish":\#(npm)}}"#, to: records)
+                try check(["job 'wait-for-candidate' needs"])
+                try write(#"{"publish.yml":{"publish":\#(npm),"wait-for-candidate":\#(wait)}}"#, to: records)
+                try check()
+                try write(
+                    prefix + "  publish:\n    runs-on: windows-latest", to: workflows.appendingPathComponent("ci.yaml"))
+                try check(["ci.yaml: line 4: job 'publish' needs"])
+                try write(
+                    prefix + "  check:\n    uses: ./.github/workflows/publish.yml",
+                    to: workflows.appendingPathComponent("ci.yaml"))
+                try check()
+                try write(
+                    #"{"publish.yml":{"publish":{"reason":"  ","revisitWhen":""},"old":\#(wait)},"old.yml":{"publish":\#(npm)}}"#,
+                    to: records)
+                try check([
+                    "job 'publish' needs a nonempty", "unused hosted-runner exception for job 'old'",
+                    "unused exception workflow 'old.yml'",
+                ])
+                try write("{}", to: records)
+
+                let conforming = """
+                      'validate':
+                        "runs-on": [self-hosted, macOS, "${{ matrix.arch }}"] # ubuntu-latest
+                        steps:
+                          - run: |
+                              echo 'Example'
+                              runs-on: macos-latest
+                      group:
+                        runs-on:
+                          group: trusted
+                          labels:
+                            - self-hosted
+                            - macOS
+                      matrix-job:
+                        strategy:
+                          matrix:
+                            pool: [self-hosted]
+                        runs-on: ${{ matrix.pool }}
+                    """
+                try write(prefix + conforming, to: publish)
+                try check()
+                let mixed = conforming.replacingOccurrences(
+                    of: "pool: [self-hosted]", with: "pool: [self-hosted, ubuntu-latest]")
+                try write(prefix + mixed, to: publish)
+                try check(["job 'matrix-job' needs"])
+                let include = conforming.replacingOccurrences(
+                    of: "pool: [self-hosted]",
+                    with: "pool: [self-hosted]\n        include:\n          - pool: ubuntu-latest")
+                try write(prefix + include, to: publish)
+                try check(["job 'matrix-job' needs"])
+                for selector in [
+                    "macos-latest", "['macos-26-intel']", "\n      labels: xcode-27", ">-\n      macos-15",
+                    "${{ inputs.pool }}", "{group: larger-runners}",
+                ] {
+                    try write(prefix + "  validate:\n    runs-on: " + selector, to: publish)
+                    try check(["job 'validate' needs"])
+                }
+                try write(prefix + "  validate:\n    runs-on: self-hosted", to: publish)
+                try write(#"{"publish.yml":{"validate":\#(npm)}}"#, to: records)
+                try check(["unused hosted-runner exception for job 'validate'"])
+                try write("{ invalid", to: records)
+                try check(["CI runner validation failed"])
+            }
+        }
+    ),
+    (
+        "runner validation checks every job in pinned reusable workflows",
+        {
+            try withTemporaryDirectory { repository in
+                let sha = String(repeating: "a", count: 40)
+                let source = "org/tooling/.github/workflows"
+                let caller = repository.appendingPathComponent(".github/workflows/ci.yml")
+                let records = repository.appendingPathComponent(".github/hosted-runner-exceptions.json")
+                let gh = repository.appendingPathComponent("gh")
+                try write(
+                    """
+                    #!/bin/sh
+                    case "$6" in
+                      'repos/org/tooling/contents/.github/workflows/build.yml?ref=\(sha)')
+                        printf 'jobs:\\n  nested:\\n    uses: ./.github/workflows/publish.yml\\n' ;;
+                      'repos/org/tooling/contents/.github/workflows/publish.yml?ref=\(sha)')
+                        printf 'jobs:\\n  publish:\\n    runs-on: ubuntu-latest\\n' ;;
+                      *) exit 1 ;;
+                    esac
+                    """, to: gh)
+                try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gh.path)
+                let path = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin"
+                let command = [
+                    "env", "PATH=\(repository.path):\(path)", script("Scripts/validate_ci_runners.swift"),
+                    repository.path,
+                ]
+                try write("jobs:\n  call:\n    uses: \(source)/build.yml@\(sha)\n", to: caller)
+                let missing = try run(command)
+                try require(
+                    missing.output.contains("\(source)/publish.yml@\(sha): line 3: job 'publish' needs"), missing.output
+                )
+                try write(
+                    #"{"\#(source)/publish.yml@\#(sha)":{"publish":{"reason":"Requires hosted OIDC.","revisitWhen":"Provider supports self-hosting."}}}"#,
+                    to: records)
+                let allowed = try run(command)
+                try require(allowed.succeeded, allowed.output)
+                try write("jobs:\n  call:\n    uses: \(source)/other.yml@\(sha)\n", to: caller)
+                let unreadable = try run(command)
+                try require(
+                    !unreadable.succeeded && unreadable.output.contains("could not read pinned reusable workflow"),
+                    unreadable.output)
             }
         }
     ),
