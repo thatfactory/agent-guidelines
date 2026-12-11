@@ -9,17 +9,24 @@ Apple documents external agent access through [`xcrun mcpbridge`](https://develo
 Codex reads the task, repository instructions and relevant design, edits the checkout, and decides what evidence each change needs. Xcode provides Apple tools for the open project. Codex uses their results to fix discrepancies and prepare the verified change for review.
 
 ```text
-Requirements, design, AGENTS.md
-               │
-               v
-       ┌─────────────────┐        xcrun mcpbridge       ┌────────────────────────┐
-       │      Codex      │──── project tool request ───>│         Xcode          │
-       │ Plan, edit,     │                              │ Docs, build, tests,    │
-       │ inspect, revise │<── diagnostics and evidence ─│ previews, device tools │
-       └─────────────────┘                              └────────────────────────┘
-               │
-               v
-        Reviewed change via PR and CI
+                           ┌───────────────────┐
+                           │       Codex       │
+                           │   Primary agent   │
+                           └───────────────────┘
+                                     │
+              ┌──────────────────────┴──────────────────────┐
+              v                                             v
+┌───────────────────────────┐                 ┌───────────────────────────┐
+│       Existing tools      │                 │      Apple Xcode MCP      │
+│   Git, Figma, CLI, CI/CD  │                 │      xcrun mcpbridge      │
+└───────────────────────────┘                 └───────────────────────────┘
+                                                            │
+                                  ┌─────────────────────────┼─────────────────────────┐
+                                  v                         v                         v
+                       ┌─────────────────────┐   ┌─────────────────────┐   ┌─────────────────────┐
+                       │    Documentation    │   │       Previews      │   │      Simulator      │
+                       │    SDK knowledge    │   │  Visual validation  │   │  Runtime validation │
+                       └─────────────────────┘   └─────────────────────┘   └─────────────────────┘
 ```
 
 For a new connection, enable external agent access in Xcode and register Apple's bridge with `codex mcp add xcode -- xcrun mcpbridge`. Use `codex mcp list` and inspect the tools the active project exposes. For UI work, exercise the changed interaction before reporting what the person will see. [Apple’s external agent setup](https://developer.apple.com/documentation/xcode/giving-external-agents-access-to-xcode)
