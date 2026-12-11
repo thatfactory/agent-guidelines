@@ -242,6 +242,27 @@ func validateCatalog(_ errors: inout [String]) {
     }
 }
 
+/// Checks that every skill in the latest reviewed export has a row in the coverage map.
+func validateXcodeSkillCoverage(_ errors: inout [String]) {
+    struct Inventory: Decodable {
+        let skills: [String: String]
+    }
+
+    guard let guide = readText(root.appendingPathComponent("Guidelines/Xcode/MCP.md"), errors: &errors) else { return }
+    do {
+        let data = try Data(contentsOf: root.appendingPathComponent("XcodeSkills/history.json"))
+        guard let latest = try JSONDecoder().decode([Inventory].self, from: data).last, !latest.skills.isEmpty else {
+            errors.append("XcodeSkills/history.json: missing reviewed export")
+            return
+        }
+        for name in latest.skills.keys.sorted() where !guide.contains("\n| `\(name)` | ") {
+            errors.append("Guidelines/Xcode/MCP.md: missing coverage row for \(name)")
+        }
+    } catch {
+        errors.append("XcodeSkills/history.json: \(error)")
+    }
+}
+
 /// Validates the semantic version and matching changelog heading.
 func validateVersion(_ errors: inout [String]) {
     guard let version = readText(versionFile, errors: &errors)?.trimmingCharacters(in: .whitespacesAndNewlines) else {
@@ -1247,6 +1268,7 @@ func main() -> Int32 {
     var errors: [String] = []
     validateLinks(&errors)
     validateCatalog(&errors)
+    validateXcodeSkillCoverage(&errors)
     validateVersion(&errors)
     validateReadmeContract(&errors)
     validatePublicContent(&errors)

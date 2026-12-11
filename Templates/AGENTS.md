@@ -38,6 +38,8 @@ Read only the guides relevant to the task:
 
 For an application that uses Redux, also read [Redux architecture](AgentGuidelines/Guidelines/Architecture/Redux.md).
 
+When an application change affects live window resizing, system-facing actions or user-owned documents, follow the applicable guide in [App resizability](AgentGuidelines/Guidelines/Design/AppResizability.md), [App Intents](AgentGuidelines/Guidelines/AppIntents.md), or [Document-based SwiftUI apps](AgentGuidelines/Guidelines/Swift/DocumentApps.md).
+
 For app and game interface work, also read [User experience](AgentGuidelines/Guidelines/Design/UX.md) when changing task continuity, automatic work, or loading, and [Animations](AgentGuidelines/Guidelines/Design/Animations.md) when changing motion. Apply these experience requirements alongside the framework-specific implementation guide.
 
 For Codex pull-request review, follow the linked review evidence rules for the repository's Git object format. On the hosted path, apply the current-head gate when authoritative repository-specific evidence establishes that automatic review is enabled. Record undiscoverable hosted configuration as `unknown`. A generic template supplies no evidence about the repository's hosted settings.

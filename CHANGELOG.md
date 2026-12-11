@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.64] - 2026-12-11
+
+### Added
+
+- Add the `import-xcode-skills` maintainer skill, a versioned inventory of the 11 skills exported by Xcode 27.2 (27B52), and a map from each skill to the guides to review on the next import.
+- Add guides for live window resizing and iPhone Duo, App Intents system integration, and document-based SwiftUI apps. Feature adoption is optional. The consumer audit checks only the integrations and window configurations within the product’s supported or requested scope.
+
+### Changed
+
+- Diagram Codex's use of Xcode as an MCP provider and refine guidance for toolbar overflow, device targeting, translation context, C bounds safety and profiling.
+
 ## [0.0.63] - 2026-12-11
 
 ### Changed

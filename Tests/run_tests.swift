@@ -125,6 +125,27 @@ func localization(_ value: String, state: String = "translated") -> String {
 
 let tests: [(String, () throws -> Void)] = [
     (
+        "Xcode skill fingerprint tolerates export field order and detects reference-only changes",
+        {
+            try withTemporaryDirectory { skill in
+                let entry = skill.appendingPathComponent("SKILL.md")
+                let reference = skill.appendingPathComponent("references/Verification.md")
+                let fields = ["name: fixture", "description: |\n  Verify the result.\n  Record the destination."]
+                let command = [script("Scripts/prepare_xcode_skill_import.swift"), "--fingerprint", skill.path]
+                try write("---\n" + fields.joined(separator: "\n") + "\n---\n# Fixture\n", to: entry)
+                try write("First revision.\n", to: reference)
+                let original = try run(command)
+                try require(original.succeeded, original.output)
+                try write("---\n" + fields.reversed().joined(separator: "\n") + "\n---\n# Fixture\n", to: entry)
+                let reordered = try run(command)
+                try require(reordered.succeeded && reordered.output == original.output, reordered.output)
+                try write("Second revision.\n", to: reference)
+                let changed = try run(command)
+                try require(changed.succeeded && changed.output != original.output, changed.output)
+            }
+        }
+    ),
+    (
         "networking validator rejects missing policy and audit gates",
         {
             let mutations: [(String, String)] = [
