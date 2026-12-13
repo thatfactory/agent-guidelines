@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.66] - 2026-12-13
+
+### Changed
+
+- Assign recurring triggers to the local scheduler. Keep workflow definitions and execution in GitHub Actions through `workflow_dispatch`. Update and deploy the scheduler when adding, changing or retiring scheduled work.
+- Extend the CI/CD audit to reject GitHub cron triggers, reconcile workflows with scheduler targets and verify that scheduled runs performed the expected work.
+
 ## [0.0.65] - 2026-12-11
 
 ### Changed

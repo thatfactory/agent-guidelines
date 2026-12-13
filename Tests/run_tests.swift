@@ -924,9 +924,33 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
-        "repository validator rejects hosted review-policy drift and missing runner evidence",
+        "repository validator rejects CI/CD policy and audit drift",
         {
             let mutations = [
+                (
+                    "Guidelines/CICD.md",
+                    "Do not define `on.schedule` or cron entries",
+                    "Keep a fallback cron trigger",
+                    "missing GitHub cron prohibition"
+                ),
+                (
+                    "Guidelines/CICD.md",
+                    "Update the local scheduler",
+                    "Update only the workflow",
+                    "missing scheduler update requirement"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "compare the workflow and scheduler allowlist in both directions",
+                    "inspect only the workflow",
+                    "missing scheduler target reconciliation"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "Match the slot and receipt to the Actions run ID",
+                    "Check the latest successful run",
+                    "missing timer delivery evidence"
+                ),
                 (
                     "Guidelines/CICD.md",
                     "runs-on: [self-hosted, macOS]",
@@ -952,10 +976,10 @@ let tests: [(String, () throws -> Void)] = [
                     try copyRepositoryFixture(to: fixture)
                     let file = fixture.appendingPathComponent(relativePath)
                     let contents = try String(contentsOf: file, encoding: .utf8)
-                    try require(contents.contains(original), "missing runner rule in \(relativePath)")
+                    try require(contents.contains(original), "missing CI/CD rule in \(relativePath)")
                     try write(contents.replacingOccurrences(of: original, with: replacement), to: file)
                     let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
-                    try require(!result.succeeded, "review-policy runner drift unexpectedly passed in \(relativePath)")
+                    try require(!result.succeeded, "CI/CD drift unexpectedly passed in \(relativePath)")
                     try require(result.output.contains(diagnostic), result.output)
                 }
             }

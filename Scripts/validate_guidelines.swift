@@ -713,6 +713,10 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
     if let contents = readText(cicdGuideline, errors: &errors) {
         let required = [
             "## Tooling and automation": "CI/CD tooling policy section",
+            "## Local workflow scheduling": "local scheduling policy",
+            "Do not define `on.schedule` or cron entries": "GitHub cron prohibition",
+            "Expose scheduled work through `workflow_dispatch`": "scheduled workflow dispatch",
+            "Update the local scheduler": "scheduler update requirement",
             "## Private repository dependencies": "private repository dependency authentication section",
             "### Review policy runners": "required review-policy runner selection",
             "Every job that can run on macOS uses approved self-hosted macOS":
@@ -1059,6 +1063,10 @@ func validateAuditSkill(_ errors: inout [String]) {
         "git ls-files": "tracked-file safety check",
         "CocoaPods or Carthage": "forbidden package-manager audit",
         "Guidelines/CICD.md": "shared CI/CD guide reference",
+        "## Audit local workflow scheduling": "local scheduling audit",
+        "Guidelines/CICD.md#local-workflow-scheduling": "canonical scheduling guidance",
+        "compare the workflow and scheduler allowlist in both directions": "scheduler target reconciliation",
+        "Match the slot and receipt to the Actions run ID": "timer delivery evidence",
         "## Audit macOS runner placement": "macOS runner audit",
         "Guidelines/CICD.md#macos-runner-selection": "canonical macOS runner guidance",
         "Scripts/validate_ci_runners.swift": "runner validation command",

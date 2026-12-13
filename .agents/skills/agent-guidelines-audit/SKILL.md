@@ -104,6 +104,15 @@ Apply the [runner toolchain policy](../../../Guidelines/CICD.md#runner-toolchain
 | A supported package declares its minimum Swift tools version and language mode | Preserve the capability requirements |
 | An exact toolchain has a documented incompatibility or external requirement with evidence and a revisit condition | Accept only the scoped exception and report it |
 
+## Audit local workflow scheduling
+
+Apply [local workflow scheduling](../../../Guidelines/CICD.md#local-workflow-scheduling) during CI/CD setup, adoption and audits, and when changing workflows or scheduler targets.
+
+1. Inspect the event definitions in `.github/workflows/*.yml` and `*.yaml` for GitHub `schedule` triggers, including inline mappings. Reject any remaining cron trigger. Check that unrelated events still work. Manual-only workflows need no timer.
+2. For recurring work, compare the workflow and scheduler allowlist in both directions for the affected repository. Check additions, changes, renames and removals for missing, stale or duplicate targets. Match the repository, workflow filename, trusted ref, `workflow_dispatch` inputs, run title and expected steps. Check manual defaults and timer guards separately.
+3. Before review, inspect the paired changes, operating instructions and test results. Verify cadence, time zone, missed slots and duplicate suppression. Report any missing scheduler access or mismatched configuration as a blocker to the affected check. Keep private details out of public evidence.
+4. After deployment, verify the installed scheduler and health watcher. Match the slot and receipt to the Actions run ID, ref, runner and expected steps. A manual run, a probe or a green run with skipped required work cannot prove timer delivery. For a retired trigger, verify the installed target is gone and outstanding dispatches are accounted for. Keep rollout verification open until the applicable evidence is available.
+
 ## Audit GitHub repository maintenance
 
 When setting up or changing organization maintenance, apply [GitHub repository maintenance](../../../Guidelines/CICD.md#github-repository-maintenance). Check the inventory totals, archived exclusions, applicable fork policies, watch identity, and workflow disable reasons against the private run summary. Require a complete report-only run before cutover, verified readback of repairs, and a failure for unreadable settings or incomplete coverage. Inspect the event, trusted ref, runner, and credential scope. Routine consumer changes do not require an organization scan.
@@ -376,6 +385,7 @@ Summarize:
 
 - the instruction and guideline areas audited;
 - consumer-integration validation and any drift found;
+- applicable scheduler changes, deployment status and dispatch evidence;
 - applicable macOS runner selectors, actual job placement, and runner trust evidence;
 - networking applicability, typed/native implementation evidence, exceptions or migration deferrals, and relevant validation;
 - `.gitignore` reconciliation, including added shared patterns and every accepted or unresolved project-specific entry;

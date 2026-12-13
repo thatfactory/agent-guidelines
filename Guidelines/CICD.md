@@ -12,9 +12,19 @@
 - Do not place secrets in workflow files, logs, fixtures, or command arguments that may be echoed.
 - Keep release workflows separate from pull-request validation when their permissions differ.
 
+## Local workflow scheduling
+
+The local scheduler owns recurring triggers. Do not define `on.schedule` or cron entries in GitHub Actions, even as a fallback. Keep the workflow YAML in the target repository under `.github/workflows/`. GitHub Actions runs the jobs and retains the logs, secrets, concurrency controls and notifications. Preserve manual dispatch and independent events such as pushes, pull requests and tags.
+
+Expose scheduled work through `workflow_dispatch` on the trusted default branch. The scheduler sends `mode=timer` and a `slot` identifying the intended occurrence. Include both in `run-name` so the scheduler can reconcile a dispatch with its run. Keep a safe manual default and enforce any execution window or repair restrictions in the workflow. Inputs alone never authorize privileged work.
+
+Update the local scheduler in the private operations repository whenever you add, change, rename or retire a recurring trigger. Keep its allowlist, cadence, time zone, missed-run handling and duplicate prevention aligned with the workflow. Update the scheduler's run and step checks when the names or expected work change. Include the corresponding tests and operating instructions in the same rollout.
+
+Follow the private scheduler runbook to deploy the reviewed scheduler on the scheduling host. Make a compatible workflow available before enabling dispatch. Reconcile outstanding runs and retire obsolete targets before removing their workflows. Verify the [scheduler and workflow together](../.agents/skills/agent-guidelines-audit/SKILL.md#audit-local-workflow-scheduling) before declaring the rollout complete.
+
 ## GitHub repository maintenance
 
-For active organization repositories, enable automatic deletion of merged head branches and keep scheduled workflows available. Automatically re-enable workflows disabled for inactivity. Preserve deliberate disables and report unfamiliar states for inspection.
+For active organization repositories, enable automatic deletion of merged head branches and keep workflow targets available for [local dispatch](#local-workflow-scheduling). Automatically re-enable workflows disabled for inactivity. Preserve deliberate disables and report unfamiliar states for inspection. Re-enabling a workflow does not register a timer.
 
 Set the organization's public-fork workflow approval policy and each active public repository's policy to `all_external_contributors`. Repository administrators can override this organization default. For private repositories, keep fork PR workflows disabled at the organization level. Verify these distinct policies using the [GitHub Actions permissions API](https://docs.github.com/en/rest/actions/permissions).
 
