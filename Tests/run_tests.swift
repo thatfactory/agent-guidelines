@@ -755,6 +755,35 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "new Xcode project audit distinguishes JSON, legacy and invalid bundle layouts",
+        {
+            try withTemporaryDirectory { temporary in
+                let bundle = temporary.appendingPathComponent("Example App.xcodeproj")
+                let command = [
+                    script(".agents/skills/agent-guidelines-audit/scripts/check_xcode_project_format.swift"),
+                    bundle.path,
+                ]
+                let json = bundle.appendingPathComponent("project.xcproj")
+                let legacy = bundle.appendingPathComponent("project.pbxproj")
+                try fileManager.createDirectory(at: bundle, withIntermediateDirectories: true)
+                let missing = try run(command)
+                try require(missing.status == 1, missing.output)
+                try write("{}", to: legacy)
+                let old = try run(command)
+                try require(old.status == 2 && old.output.contains("project.pbxproj"), old.output)
+                try write("{}", to: json)
+                let both = try run(command)
+                try require(both.status == 1, both.output)
+                try fileManager.removeItem(at: legacy)
+                let current = try run(command)
+                try require(current.succeeded && current.output.contains("project.xcproj"), current.output)
+                try write("", to: json)
+                let empty = try run(command)
+                try require(empty.status == 1, empty.output)
+            }
+        }
+    ),
+    (
         "repository validator rejects missing Xcode package-parity maintenance",
         {
             try withTemporaryDirectory { temporary in
