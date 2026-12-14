@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.68] - 2026-12-14
+
+### Added
+
+- Audit app icons, product names and macOS menu bar focus before committing or pushing application changes.
+- Keep icons optional. Use Icon Composer for supplied icons and reserve catalog fallbacks for unsupported platforms.
+- Accept SF Symbols in internal-only tool icons during audits. Block them for production apps and App Store uploads.
+- Check word spacing in visible names and the built `.app` filename, respecting explicit single-word branding. Add a Swift checker for built bundles.
+- Verify first-click menu access over another app on the desktop and in full screen, then confirm the main window comes forward and accepts keyboard input when opened.
+
 ## [0.0.67] - 2026-12-14
 
 ### Changed

@@ -755,6 +755,53 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "app name audit checks the built filename, short name and effective display name independently",
+        {
+            try withTemporaryDirectory { temporary in
+                let checker = script(".agents/skills/agent-guidelines-audit/scripts/check_app_name.swift")
+                let spaced = "Sample Notes"
+                let joined = "SampleNotes"
+                let app = temporary.appendingPathComponent("Sample Notes.app")
+                let flat = temporary.appendingPathComponent("SampleNotes.app")
+                let plist = app.appendingPathComponent("Contents/Info.plist")
+                func configure(_ file: URL, name: String, display: String? = nil) throws {
+                    var values = ["CFBundleName": name]
+                    values["CFBundleDisplayName"] = display
+                    try fileManager.createDirectory(
+                        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    let data = try PropertyListSerialization.data(fromPropertyList: values, format: .binary, options: 0)
+                    try data.write(to: file)
+                }
+
+                try configure(plist, name: spaced)
+                let fallback = try run([checker, app.path, spaced])
+                try require(
+                    fallback.succeeded && fallback.output.contains("CFBundleDisplayName = Sample Notes"),
+                    fallback.output)
+                try configure(plist, name: joined, display: spaced)
+                let wrongShort = try run([checker, app.path, spaced])
+                try require(!wrongShort.succeeded, wrongShort.output)
+                try configure(plist, name: spaced, display: joined)
+                let wrongDisplay = try run([checker, app.path, spaced])
+                try require(!wrongDisplay.succeeded, wrongDisplay.output)
+                try configure(plist, name: "Notes", display: spaced)
+                let shortened = try run([checker, app.path, spaced, "Notes"])
+                try require(shortened.succeeded, shortened.output)
+
+                let flatPlist = flat.appendingPathComponent("Info.plist")
+                try configure(flatPlist, name: spaced, display: spaced)
+                let wrongFile = try run([checker, flat.path, spaced])
+                try require(!wrongFile.succeeded && wrongFile.output.contains("SampleNotes.app"), wrongFile.output)
+                try configure(flatPlist, name: joined)
+                let branded = try run([checker, flat.path, joined])
+                try require(branded.succeeded, branded.output)
+                try write("invalid", to: flatPlist)
+                let malformed = try run([checker, flat.path, joined])
+                try require(!malformed.succeeded, malformed.output)
+            }
+        }
+    ),
+    (
         "new Xcode project audit distinguishes JSON, legacy and invalid bundle layouts",
         {
             try withTemporaryDirectory { temporary in

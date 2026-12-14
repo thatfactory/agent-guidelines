@@ -24,6 +24,7 @@ let localizationValidationScript = root.appendingPathComponent("Scripts/validate
 let consumerSetupScript = root.appendingPathComponent("Scripts/validate_consumer_setup.swift")
 let testRunner = root.appendingPathComponent("Tests/run_tests.swift")
 let auditSkill = root.appendingPathComponent(".agents/skills/agent-guidelines-audit/SKILL.md")
+let appNameScript = auditSkill.deletingLastPathComponent().appendingPathComponent("scripts/check_app_name.swift")
 let projectFormatScript = auditSkill.deletingLastPathComponent().appendingPathComponent(
     "scripts/check_xcode_project_format.swift"
 )
@@ -544,6 +545,9 @@ func validateXcodeProjectSettingsGuideline(_ errors: inout [String]) {
         "Every new Xcode project must use the JSON configuration file `project.xcproj`": "new project format rule",
         "Existing projects may keep `project.pbxproj`": "existing project format allowance",
         "updating-your-xcode-project-configuration-file-format": "Apple project format reference",
+        "creating-your-app-icon-using-icon-composer": "Apple Icon Composer reference",
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "primary app icon selection",
+        "PRODUCT_NAME": "built app name verification",
         "GCC_TREAT_WARNINGS_AS_ERRORS": "C and Objective-C warning policy",
         "MTL_TREAT_WARNINGS_AS_ERRORS": "Metal warning policy",
         "SWIFT_TREAT_WARNINGS_AS_ERRORS": "Swift warning policy",
@@ -1045,6 +1049,10 @@ func validateAuditSkill(_ errors: inout [String]) {
         "## Audit Xcode project settings": "Xcode project-settings audit",
         "Xcode/ProjectSettings.md": "shared Xcode project-settings guide reference",
         "ProjectSettings.md#project-configuration-format": "new project format audit",
+        "ProjectSettings.md#app-icons": "app icon audit",
+        "ProjectSettings.md#app-names": "app name audit",
+        "check_app_name.swift": "built app name checker",
+        "UX.md#macos-menu-bar-focus": "macOS menu bar focus audit",
         "check_xcode_project_format.swift": "Xcode project format checker",
         "documented compatibility exception": "legacy project format exception check",
         "GCC_TREAT_WARNINGS_AS_ERRORS": "warnings-as-errors project audit",
@@ -1108,6 +1116,7 @@ func validateAuditSkill(_ errors: inout [String]) {
     }
     validateExecutable(markdownWrappingScript, description: "Markdown wrapping checker", errors: &errors)
     validateExecutable(projectFormatScript, description: "Xcode project format checker", errors: &errors)
+    validateExecutable(appNameScript, description: "built app name checker", errors: &errors)
     validateExecutable(stringCatalogInspectionScript, description: "String Catalog inspection checker", errors: &errors)
     if let development = readText(developmentGuideline, errors: &errors),
         !development.contains("$agent-guidelines-audit")
