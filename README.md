@@ -68,6 +68,7 @@ See the [Codex and Xcode workflow](Guidelines/Xcode/MCP.md#codex-and-xcode) for 
 - [Device Hub, physical devices, and simulators](Guidelines/Xcode/DeviceInteraction.md)
 - [Document-based SwiftUI apps](Guidelines/Swift/DocumentApps.md)
 - [Documentation](Guidelines/Documentation.md)
+- [Foundation Models](Guidelines/FoundationModels.md)
 - [Git ignore files](Guidelines/Git/IgnoreFiles.md)
 - [Git repositories and SSH-first cloning](Guidelines/Git/Repositories.md)
 - [GitHub pull requests](Guidelines/GitHub/PullRequests.md)
@@ -80,7 +81,7 @@ See the [Codex and Xcode workflow](Guidelines/Xcode/MCP.md#codex-and-xcode) for 
 - [Swift packages](Guidelines/Packages.md)
 - [Swift style](Guidelines/Swift/SwiftStyle.md)
 - [SwiftUI](Guidelines/Swift/SwiftUI.md)
-- [Unit and integration testing](Guidelines/Testing/UnitTesting.md)
+- [Unit, integration and UI testing](Guidelines/Testing/UnitTesting.md)
 - [User experience](Guidelines/Design/UX.md)
 - [Xcode MCP and visual verification](Guidelines/Xcode/MCP.md)
 - [Xcode project settings](Guidelines/Xcode/ProjectSettings.md)
@@ -96,7 +97,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.68 \
+  0.0.69 \
   --squash
 ```
 
@@ -171,7 +172,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.68 \
+  0.0.69 \
   --squash
 ```
 

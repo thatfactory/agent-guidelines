@@ -1,11 +1,19 @@
-# Unit and Integration Testing
+# Unit, Integration and UI Testing
 
 ## Framework choice
 
 - Use Swift Testing (`import Testing`) for new unit and integration tests.
-- Keep XCTest for UI automation based on XCUIAutomation and for `measure`-based performance tests.
-- Do not migrate unrelated tests while implementing a focused feature or fix.
+- Use Swift Testing for all UI automation and migrate existing XCTest UI tests. Keep `measure`-based performance tests in XCTest, including those that drive the UI.
+- Keep unrelated unit and integration test migrations separate from a focused feature or fix.
 - After removing XCTest, add direct imports such as Foundation when the test relied on XCTest's transitive exports.
+
+## UI automation
+
+Starting with [Xcode 27.3](https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes), Swift Testing can drive [XCUIAutomation](https://developer.apple.com/documentation/updates/xcuiautomation) directly in a UI testing bundle. Use `import Testing` and `import XCUIAutomation`. Mark UI suites or test functions `@MainActor`. Keep the UI test target, host app and automation APIs in place.
+
+1. Inventory all UI test targets, schemes, test plans and CI selections. Map every existing UI scenario to a Swift Testing `@Test`. Separate any performance measurements from functional tests in mixed suites. If a required runner lacks support, record the toolchain blocker and keep migration open.
+2. Replace `XCTestCase` lifecycle hooks with per-test setup and cleanup. Preserve launch arguments, permissions, fixtures, waits and failure attachments. Use `try #require` where a failed prerequisite must stop the test, including assertions previously governed by `continueAfterFailure = false`. An automation failure can restart the runner, so make setup repeatable.
+3. Update test identifiers and filters. Check discovery and run the migrated cases through the same plans and CI selections on supported destinations. Reconcile results against the inventory, including skips and expected failures. A green run that dropped scenarios leaves migration incomplete.
 
 ## Structure
 
@@ -31,7 +39,7 @@
 
 ## Concurrency
 
-- Assume Swift Testing may run tests concurrently and on arbitrary tasks.
+- Assume Swift Testing may run unit and integration tests concurrently and on arbitrary tasks. UI test mode runs serially on the main actor.
 - Make tests independent by default.
 - Use `.serialized` only when a suite has a real shared-state dependency that cannot reasonably be removed.
 - Add `@MainActor` only when the system under test requires main-actor isolation.

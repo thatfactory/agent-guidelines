@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.69] - 2026-12-14
+
+### Added
+
+- Record all 15 skills from Xcode 27.3 (27C47). Add a Foundation Models guide and cover Siri tools, Siri evaluations and direct touch on Mac. Audit these capabilities only when a change affects supported behavior.
+
+### Changed
+
+- Require Swift Testing for new and existing UI automation. Audit migration across test plans and CI selections, retaining XCTest for `measure`-based performance tests.
+- Preserve saved App Intents contracts, keep snippet refreshes free of side effects and verify localized Siri metadata in the built app.
+- Clarify the scope of C bounds enforcement, effective security settings and selection of profiling evidence.
+
 ## [0.0.68] - 2026-12-14
 
 ### Added

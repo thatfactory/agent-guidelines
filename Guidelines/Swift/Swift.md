@@ -31,7 +31,7 @@
 
 ## C-family interoperability
 
-When a target exposes or consumes C, Objective-C, or C++ interfaces, use Xcode's current `adopt-c-bounds-safety` skill and official compiler documentation for that scoped work. For adoption, establish the length or terminating convention at each public pointer boundary and check its callers before enabling enforcement in a translation unit. Build affected clients and exercise boundary counts. Pure Swift targets fall outside this workflow.
+Use Xcode’s `adopt-c-bounds-safety` skill for C interfaces. Agree on header annotations alone or incremental enforcement in C translation units. Establish each pointer’s length or termination contract and check its callers before adding annotations. Scope `-fbounds-safety` to C compilation. Build affected clients, including other languages that import shared headers, and exercise boundary counts. Pure Swift targets fall outside this workflow.
 
 ## Documentation
 
