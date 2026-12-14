@@ -22,7 +22,7 @@ Read only the guides relevant to the task:
 - [SwiftUI](AgentGuidelines/Guidelines/Swift/SwiftUI.md)
 - [Swift format](AgentGuidelines/Guidelines/Swift/SwiftFormat.md)
 - [Localization](AgentGuidelines/Guidelines/Localization.md)
-- [Unit and integration testing](AgentGuidelines/Guidelines/Testing/UnitTesting.md)
+- [Unit, integration and UI testing](AgentGuidelines/Guidelines/Testing/UnitTesting.md)
 - [Documentation](AgentGuidelines/Guidelines/Documentation.md)
 - [Logging](AgentGuidelines/Guidelines/Logging.md)
 - [Networking](AgentGuidelines/Guidelines/Networking.md)

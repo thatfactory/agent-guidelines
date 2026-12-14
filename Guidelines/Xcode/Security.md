@@ -21,6 +21,8 @@ Confirm the requested targets and configurations, then inspect only relevant are
 - sensitive data storage and logging;
 - unsafe interoperability boundaries.
 
+Inspect effective settings for each target and configuration, including inherited values, overrides and the languages actually compiled. Resolve the entitlements file through `CODE_SIGN_ENTITLEMENTS` and identify other targets sharing it before editing. For hardware-dependent protections, check the architecture slices of linked binaries and the built product. Distinguish an enabled setting from runtime enforcement on compatible hardware. [Enhanced security](https://developer.apple.com/documentation/xcode/enabling-enhanced-security-for-your-app)
+
 ## Changes
 
 - Explain the concrete risk and affected target before changing a setting or entitlement.

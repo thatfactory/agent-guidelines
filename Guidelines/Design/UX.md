@@ -26,6 +26,14 @@ These are ThatFactory experience requirements, informed by Apple's [launching](h
 - Scope progress, failure, and retry to the operation that needs them. Do not turn a routine refresh failure into an unrelated modal interruption when the current task can continue safely.
 - Preserve valid user context through completion and failure. Avoid surprise loading screens after dismissal, duplicate reloads for the same need, and artificial waits added only to make an animation or loading screen visible.
 
+## Direct touch on Mac
+
+Apply this section when the product [supports direct touch](../Development.md#optional-platform-capabilities) on Mac. Start with standard controls and the existing framework. Make hover-revealed actions reachable by touch, for example by showing them when a row is selected. Preserve mouse precision, keyboard access and trackpad behavior.
+
+For a custom view, check which gestures it already handles, including AppKit mouse emulation. Use the current event or recognizer to identify the input. Set the intended touch types and mouse buttons explicitly where supported. Check competing gestures on the view and its ancestors so a swipe scrolls, a deliberate drag moves the item, and one tap triggers one action. Clear pressed state on cancellation. Follow [Apple’s gesture guidance](https://developer.apple.com/documentation/technotes/tn3212-adopting-gesture-recognizers-for-sidecar-touch-support) and the [SwiftUI-first policy](../Swift/SwiftUI.md#swiftui-first-implementation).
+
+Exercise the affected path with direct touch on an authorized touch display, including a supported Sidecar setup, then repeat with the supported pointer and keyboard inputs. Check the relevant conflicts, such as long press versus scrolling, context menus and interrupted drags. Record the input, destination and observed outcome. Pointer-only testing leaves touch behavior unverified.
+
 ## macOS menu bar focus
 
 Test a macOS menu bar app with another app frontmost, first on an ordinary desktop and then in the other app’s full-screen Space. Reveal the menu bar and click the actual status item once. If it presents a menu or panel, that surface must appear on the current Space and accept input immediately, without a second click to activate the app or a trip back to the desktop.

@@ -67,7 +67,11 @@ The [reviewed import history](../../XcodeSkills/history.json) identifies the sou
 | `audit-xcode-security-settings` | [Xcode security audits](Security.md) for target-specific assessment and [project settings](ProjectSettings.md) for the shared baseline |
 | `building-document-based-swiftui-applications` | [Document-based SwiftUI apps](../Swift/DocumentApps.md) for document ownership, coordinated I/O, autosave and migration |
 | `device-interaction` | [Device interaction](DeviceInteraction.md) for session ownership, targeting and evidence, [SwiftUI](../Swift/SwiftUI.md#required-interaction-evidence) for presentation scenarios |
-| `modernize-tests` | [Unit and integration testing](../Testing/UnitTesting.md) for framework choice, suite lifecycle, confirmations and concurrency |
+| `foundation-models-specialist` | [Foundation Models](../FoundationModels.md) for model selection, sessions, tools and verification |
+| `macos-touch-gestures` | [Direct touch on Mac](../Design/UX.md#direct-touch-on-mac) for gesture conflicts and input verification, [SwiftUI](../Swift/SwiftUI.md#swiftui-first-implementation) for framework choice |
+| `modernize-tests` | [Unit, integration and UI testing](../Testing/UnitTesting.md) for [UI automation migration](../Testing/UnitTesting.md#ui-automation), suite lifecycle, confirmations and concurrency |
+| `siri-app-integration` | [Siri tools](../AppIntents.md#siri-tools) for schemas, entities and metadata, [Localization](../Localization.md#agent-workflow) for system-facing text |
+| `siri-evaluations` | [Evaluate Siri behavior](../AppIntents.md#evaluate-siri-behavior) for scenarios and reports, [UI automation](../Testing/UnitTesting.md#ui-automation) and [device selection](DeviceInteraction.md#select-the-environment) for execution |
 | `swiftui-specialist` | [SwiftUI](../Swift/SwiftUI.md) for identity and data flow, [Animations](../Design/Animations.md) for motion, [Localization](../Localization.md) for strings, bundles and layout |
 | `swiftui-whats-new-27` | [Modern APIs and scope](../Swift/SwiftUI.md#modern-apis-and-scope) for migration, [system control placement](../Swift/SwiftUI.md#system-control-placement) for toolbar overflow |
 | `xctrace` | [Profiling](#profiling) for selecting and interpreting a trace, [image rendering](../Swift/SwiftUI.md#image-rendering) for measuring an affected workload |
@@ -76,7 +80,7 @@ Translation also uses Xcode’s localization coordinator and String Catalog tool
 
 ### Profiling
 
-Inspect the selected toolchain’s `xctrace` help, choose an Instruments template for the symptom and record the affected interaction. Match the trace interval to the observed delay. For a hang, distinguish a busy main thread from one waiting on work before attributing the cause. Repeat the same workload to verify a fix. Keep SDK adoption and profiling scoped to the task and supported targets.
+Inspect the selected toolchain’s `xctrace` help, choose an Instruments template for the symptom and record the affected interaction. Use `toc` and `list tracks` where available to select the run and process before inspecting a call tree with `show`. Match the trace interval to the observed delay. For a hang, distinguish a busy main thread from one waiting on work before attributing the cause. Repeat the same workload to verify a fix. Keep SDK adoption and profiling scoped to the task and supported targets.
 
 ## Project operations
 

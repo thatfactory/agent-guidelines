@@ -15,5 +15,26 @@
       "xctrace" : "c4432f69f5425e0800283f020ab9b1fcdf7fd7a513363a493fa04c4993a579db"
     },
     "version" : "27.2"
+  },
+  {
+    "build" : "27C47",
+    "skills" : {
+      "adopt-c-bounds-safety" : "ffaafc172da356c5209b66cdc7e86726cfe2e2f32fafab0de4568c830d883890",
+      "app-intents-specialist" : "0754a494d8f84540120916f05f0c6d4aad64d40a257348e621c1b2391d3ad683",
+      "app-intents-whats-new-27" : "84918bf333efbd09cc7af6548e33d0a70e4e8f88db1431e1d30197ad7802828d",
+      "app-resizability" : "ec59a22cada3b3d310822b27661cb6188e028d7ace757cb1906bde8fb41f02d1",
+      "audit-xcode-security-settings" : "2c668ac0f71ec10196cfbdf750707087f60df0719d6f1647694b12cad8502689",
+      "building-document-based-swiftui-applications" : "63bc4ecc2a126c4d037c4327816d32db671e2608f2426705670ddccb0393d676",
+      "device-interaction" : "438d8f44ad7e8fd99d919954aa5c17ab1d0002ac31d28582fc8e6f9e7faced6f",
+      "foundation-models-specialist" : "f3b6096dcfd03e979e17b5413116294a430a255845d12fdff653658e26b57b19",
+      "macos-touch-gestures" : "939d67bb23876b570210be8aac92d5ae3307849bc0ae21c2881f701500adfd55",
+      "modernize-tests" : "025cedf72b187cf53e40709d2efa5cdcfd3e3299b10e661508bc6da097d21b59",
+      "siri-app-integration" : "4b031a5272340a28a8283f70085e646035347600d247435451efd551c29fb473",
+      "siri-evaluations" : "dbd792f8b851404c97ec3c84149e22ca201e31fbdee654dbacbfd0817f04a5c0",
+      "swiftui-specialist" : "24fbc2b42e44cce0a3fc9adb8e079f5c884865667b27342efe9a4d64abc2271a",
+      "swiftui-whats-new-27" : "75a6828d9be2f55cdfceba751af19d3439b2dadb62d87b86fe45211572c3f58c",
+      "xctrace" : "cad4b18a0e9c1467b7ec340a83de13b9dea16ab8960ed9dc06a38a5536769b16"
+    },
+    "version" : "27.3"
   }
 ]
