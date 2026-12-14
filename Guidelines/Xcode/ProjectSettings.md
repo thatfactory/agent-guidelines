@@ -2,6 +2,14 @@
 
 Use Apple's [Build settings reference](https://developer.apple.com/documentation/xcode/build-settings-reference) for the current setting names and behavior. Apply this baseline to every checked-in Xcode project.
 
+## Project configuration format
+
+Every new Xcode project must use the JSON configuration file `project.xcproj` inside its `.xcodeproj` bundle. This applies to projects created by Xcode, agents and project generators. [Apple documents the JSON format](https://developer.apple.com/documentation/xcode/updating-your-xcode-project-configuration-file-format) as supported in Xcode 27 and later and the default from Xcode 27.2. Verify the resulting bundle even when using a default template. For generated projects, make the format reproducible through the generation workflow.
+
+Existing projects may keep `project.pbxproj` without an exception. Convert them only when explicitly requested, following the [Xcode upgrade workflow](../../.agents/skills/xcode-upgrade/SKILL.md#requested-json-project-conversion).
+
+Use the legacy format for a new project only when a required tool or supported Xcode version cannot use JSON. Document the exception in the nearest applicable `AGENTS.md` or durable documentation linked from it. Identify the project, incompatible tool and version, impact, validation and condition for revisiting the exception.
+
 ## Project-level ownership
 
 Define the required settings in every project build configuration so application, extension, framework, unit-test, UI-test, and other targets inherit one baseline. An `.xcconfig` counts as project-level ownership only when the project's build configurations reference it; a target-only configuration does not.
@@ -58,7 +66,7 @@ Whenever this Xcode project baseline adds, removes, or changes a Swift or Clang 
 ## Audit procedure
 
 1. Identify the selected Xcode version and its newest stable Swift language mode.
-2. Inspect the `PBXProject` build configurations and any project-level `.xcconfig` files. Confirm every Debug, Release, and custom configuration defines the complete baseline.
+2. Verify the [project configuration format](#project-configuration-format). Inspect the project build configurations and any project-level `.xcconfig` files. Confirm every Debug, Release, and custom configuration defines the complete baseline.
 3. Compare the active Xcode's build settings with the `SWIFT_UPCOMING_FEATURE_` prefix so newly introduced settings are not missed. Use the setting documentation and compiler diagnostics for the selected language mode to distinguish still-upcoming features from features that are already unconditional.
 4. Enumerate every target, including application targets and unit-test and UI-test targets, and every supported configuration. Use Xcode project-aware tooling or `xcodebuild -showBuildSettings` to verify the effective values. For each application target, also inspect the built `Info.plist` and require the `ITSAppUsesNonExemptEncryption` Boolean to be `NO`.
 5. Inspect target build configurations for redundant copies, disabling values, overrides, or upcoming-feature flags that are redundant in the selected language mode. Remove redundant copies and resolve undocumented overrides.

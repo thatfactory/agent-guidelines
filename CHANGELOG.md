@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.67] - 2026-12-14
+
+### Changed
+
+- Require JSON (`project.xcproj`) for every new Xcode project, including generated projects. Existing projects can retain `project.pbxproj` until migration is explicitly requested.
+- Check each new project's configuration file during the completion audit. Accept a legacy format only for a documented compatibility constraint.
+
 ## [0.0.66] - 2026-12-13
 
 ### Changed
