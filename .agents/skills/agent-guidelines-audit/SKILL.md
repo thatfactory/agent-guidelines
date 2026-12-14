@@ -1,6 +1,6 @@
 ---
 name: agent-guidelines-audit
-description: Audit completed repository work and checked-in consumer integration against applicable agent-guidelines, local AGENTS.md instructions, requested scope, and declared validation workflow. Use after implementing changes and before claiming completion, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release. Do not use for simple answers, read-only exploration, or work that is still actively being implemented.
+description: Audit completed repository work and checked-in consumer integration against applicable agent-guidelines, local AGENTS.md instructions, requested scope, and declared validation workflow. Check app identity and menu bar focus before committing or pushing application changes. Use after implementing changes and before claiming completion, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release. Do not use for simple answers, read-only exploration, or work that is still actively being implemented.
 ---
 
 # Agent Guidelines Audit
@@ -194,6 +194,16 @@ Apply the authoritative [system control placement policy](../../../Guidelines/Sw
 3. Accept valid system-selected differences across platforms, OS versions, window sizes, and layout directions. Reject a universal left/right requirement, relocation of system-owned picker/editor controls, or replacement of native Back solely for visual consistency. Check affected design artifacts and durable documentation for conflicting placement mandates.
 4. For changed navigation or toolbar behavior, record supported target/OS and targeted runtime actions and outcomes: Back navigates, dismissal closes the intended presentation, and cancellation/confirmation retain their actual semantics. Check relevant layout direction, accessibility, keyboard/remote, and gesture behavior. When presentation lifecycle also changes, apply the existing [interaction evidence requirements](../../../Guidelines/Swift/SwiftUI.md#required-interaction-evidence) to that affected flow. Documentation-only policy changes do not require simulator evidence.
 5. An unjustified placement override or missing relevant interaction evidence blocks audit completion. Report the exact control, ownership, violated policy, and missing evidence; do not report an Apple-selected side as a defect.
+
+## Audit app identity and menu bar focus
+
+Before committing or pushing application changes, check each affected app target, including existing behavior. Cover all app targets in a repository-wide audit. Skip packages without apps. For shared policy edits, walk through the scenarios without claiming a consumer passed.
+
+1. Apply [app icons](../../../Guidelines/Xcode/ProjectSettings.md#app-icons). Record absence of artwork as a pass. For each destination with artwork, trace target membership and effective icon selection through to the built icon. Where Icon Composer is supported, open the tracked `.icon`, check its layers and supported appearances, and look for redundant PNG sets even if Xcode ignores them. For each catalog fallback, record the unsupported destination and verify its scope. If the icon uses SF Symbols or similar artwork, record the intended distribution and apply the internal-only exception only to qualifying tools.
+2. Apply [app names](../../../Guidelines/Xcode/ProjectSettings.md#app-names). Establish the intended spelling independently of the build settings and cite any explicit owner choice to join words. Run `.agents/skills/agent-guidelines-audit/scripts/check_app_name.swift "<built-path>.app" "<expected name>"` from the repository root for each distinct product naming configuration. Supply a third argument only for an intentional abbreviation that follows the same spacing rule. Record the actual filename, `CFBundleName` and effective default `CFBundleDisplayName`. Check localized overrides and visible system labels separately, including macOS About and Quit commands where present.
+3. For macOS menu bar apps, exercise [menu bar focus](../../../Guidelines/Design/UX.md#macos-menu-bar-focus) on the running build. Record the macOS version, build, starting Space and window state, first-click result and, where applicable, frontmost app, key window and input response after opening. Use direct observation or Accessibility automation. A screenshot or passing unit test alone cannot establish focus.
+
+A mismatch or missing applicable evidence blocks audit completion and the commit or push. Report the failing target and scenario. Fix authorized issues and repeat the affected checks before proceeding.
 
 ## Audit user experience
 

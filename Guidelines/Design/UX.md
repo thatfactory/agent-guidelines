@@ -26,6 +26,12 @@ These are ThatFactory experience requirements, informed by Apple's [launching](h
 - Scope progress, failure, and retry to the operation that needs them. Do not turn a routine refresh failure into an unrelated modal interruption when the current task can continue safely.
 - Preserve valid user context through completion and failure. Avoid surprise loading screens after dismissal, duplicate reloads for the same need, and artificial waits added only to make an animation or loading screen visible.
 
+## macOS menu bar focus
+
+Test a macOS menu bar app with another app frontmost, first on an ordinary desktop and then in the other app’s full-screen Space. Reveal the menu bar and click the actual status item once. If it presents a menu or panel, that surface must appear on the current Space and accept input immediately, without a second click to activate the app or a trip back to the desktop.
+
+If the app offers a main window, invoke its open command through that menu or panel. For a status item that opens a window directly, use the click itself. The app must become frontmost and the intended window must come to the front, visibly take keyboard focus and accept input without another click. Exercise both reopening a closed window and raising an existing window behind another app. Restore a minimized window when supported. A menu-only app needs no new window.
+
 ## Acceptance scenarios
 
 Exercise the changed paths and directly affected flows. Record the platform/OS, app revision, initial state, trigger, actions, and observed result. Use runtime interaction for continuity and visible loading, with deterministic tests or event evidence where needed to distinguish a skipped request from a silently deferred one. Static screenshots cannot establish continuity across an interruption.

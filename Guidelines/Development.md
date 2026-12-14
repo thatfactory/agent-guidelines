@@ -49,6 +49,8 @@ Keep each subtree update in its own commit. In the pull-request description, sta
 
 ## Completion audit
 
+For application work, run the applicable [app identity and menu bar checks](../.agents/skills/agent-guidelines-audit/SKILL.md#audit-app-identity-and-menu-bar-focus) before committing or pushing. Reuse evidence for the same build when the relevant inputs are unchanged.
+
 For meaningful UI changes, complete [visual verification before review](Xcode/MCP.md#visual-verification-before-review). For runtime interaction, follow [Device Hub, physical devices, and simulators](Xcode/DeviceInteraction.md) together with the consumer's local environment constraints. Plan the observable outcome and cleanup before starting a session.
 
 Before claiming implementation is complete, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release, invoke `$agent-guidelines-audit`.
