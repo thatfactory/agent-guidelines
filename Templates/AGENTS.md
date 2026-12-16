@@ -42,6 +42,8 @@ When an application change affects live window resizing, system-facing actions o
 
 For app and game interface work, also read [User experience](AgentGuidelines/Guidelines/Design/UX.md) when changing task continuity, automatic work, or loading, and [Animations](AgentGuidelines/Guidelines/Design/Animations.md) when changing motion. Apply these experience requirements alongside the framework-specific implementation guide.
 
+When implementing or reviewing a Figma design, follow [Figma MCP](AgentGuidelines/Guidelines/Design/Figma.md) and the project's design-system documentation to reuse existing components and semantic tokens.
+
 For Codex pull-request review, follow the linked review evidence rules for the repository's Git object format. On the hosted path, apply the current-head gate when authoritative repository-specific evidence establishes that automatic review is enabled. Record undiscoverable hosted configuration as `unknown`. A generic template supplies no evidence about the repository's hosted settings.
 
 Keep the following observability contract in the consumer repository's root `AGENTS.md` so implementation agents treat runtime diagnostics as part of lifecycle work. Copy it unchanged and update it when the marker version changes in this template.

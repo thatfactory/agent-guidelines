@@ -68,6 +68,7 @@ See the [Codex and Xcode workflow](Guidelines/Xcode/MCP.md#codex-and-xcode) for 
 - [Device Hub, physical devices, and simulators](Guidelines/Xcode/DeviceInteraction.md)
 - [Document-based SwiftUI apps](Guidelines/Swift/DocumentApps.md)
 - [Documentation](Guidelines/Documentation.md)
+- [Figma MCP](Guidelines/Design/Figma.md)
 - [Foundation Models](Guidelines/FoundationModels.md)
 - [Git ignore files](Guidelines/Git/IgnoreFiles.md)
 - [Git repositories and SSH-first cloning](Guidelines/Git/Repositories.md)
@@ -97,7 +98,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.69 \
+  0.0.70 \
   --squash
 ```
 
@@ -172,7 +173,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.69 \
+  0.0.70 \
   --squash
 ```
 
