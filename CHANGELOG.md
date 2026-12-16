@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.70] - 2026-12-16
+
+### Added
+
+- Link the new Figma MCP guide from the consumer agent template and visual verification workflow. Cover connection, focused design reads, reuse of semantic tokens without new Code Connect mappings and native SwiftUI state. Audit coverage is unchanged.
+
 ## [0.0.69] - 2026-12-14
 
 ### Added
