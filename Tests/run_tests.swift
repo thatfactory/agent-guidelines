@@ -206,6 +206,42 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "consumer validator requires exactly one current post-merge cleanup contract",
+        {
+            try withTemporaryDirectory { root in
+                try createConsumerFixture(at: root, isPackage: true)
+                let agents = root.appendingPathComponent("AGENTS.md")
+                let original = try String(contentsOf: agents, encoding: .utf8)
+                let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", root.path]
+                let baseline = try run(command)
+                try require(baseline.succeeded, baseline.output)
+
+                let begin = "<!-- BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->"
+                let end = "<!-- END THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->"
+                guard let start = original.range(of: begin), let finish = original.range(of: end) else {
+                    throw TestFailure(description: "missing post-merge cleanup contract in template")
+                }
+                let range = start.lowerBound..<finish.upperBound
+                let block = String(original[range])
+                let stale = block.replacingOccurrences(of: "CONTRACT v1", with: "CONTRACT v0")
+                let weakened = block.replacingOccurrences(of: "verify that the local tip matches", with: "assume")
+                let cases = [
+                    ("missing", "", begin),
+                    ("stale", stale, begin),
+                    ("weakened", weakened, "post-merge cleanup contract does not match"),
+                    ("duplicate", block + "\n" + block, begin),
+                    ("mixed versions", block + "\n" + stale, "obsolete or duplicate post-merge cleanup contract"),
+                ]
+                for (name, replacement, diagnostic) in cases {
+                    try write(original.replacingCharacters(in: range, with: replacement), to: agents)
+                    let result = try run(command)
+                    try require(
+                        !result.succeeded && result.output.contains(diagnostic), "\(name): \(result.output)")
+                }
+            }
+        }
+    ),
+    (
         "consumer validator requires dependency contract v2 and its standing approval",
         {
             try withTemporaryDirectory { root in

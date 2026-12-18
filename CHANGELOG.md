@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.72] - 2026-12-18
+
+### Added
+
+- Require the marked Post-merge cleanup contract v1 beside Task checkout in each full consumer's root `AGENTS.md`. The setup validator rejects missing, stale, modified or duplicate contracts.
+- Require the completion audit to verify each affected checkout after a merge, including squash-merge evidence, local branch removal and remote auto-deletion where enabled. Report blockers and preserve unverified work.
+
 ## [0.0.71] - 2026-12-18
 
 ### Changed

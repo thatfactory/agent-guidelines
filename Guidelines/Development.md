@@ -57,13 +57,18 @@ Before claiming implementation is complete, handing work to the user, preparing,
 
 If the skill is not discoverable in a subtree consumer, read and follow its [SKILL.md](../.agents/skills/agent-guidelines-audit/SKILL.md) directly. The audit is a final verification gate, not a substitute for reading and applying the relevant guidelines during implementation. Resolve in-scope findings and rerun affected checks before handoff. Do not broaden the requested scope merely to satisfy the audit.
 
-For subtree consumers, the audit runs `AgentGuidelines/Scripts/validate_consumer_setup.swift` to detect drift in the root Code Review and Documentation Maintenance contracts, Codex subtree-review scope, `.gitattributes`, local guide links, and repository skill symlink. When the root `AGENTS.md` links the shared Swift-format guide, the validator also requires the shared configuration symlinks and strict non-mutating CI adoption. User-level global Codex instructions are outside this repository audit.
+For subtree consumers, the audit runs `AgentGuidelines/Scripts/validate_consumer_setup.swift` to detect drift in the [root contracts and consumer integration](../README.md#add-to-a-consumer), including the [Post-merge cleanup contract](../Templates/AGENTS.md#post-merge-cleanup). User-level global Codex instructions are outside this repository audit.
 
 ## Post-merge cleanup
 
-After an in-scope feature pull request merges, switch the original checkout back to the repository's primary branch, update it from its upstream with a fast-forward-only pull, and delete the merged local feature branch. Confirm the remote feature branch is absent when the repository deletes merged branches automatically. Do this before declaring the feature workflow complete so stale branches do not accumulate.
+After each in-scope pull request merges, run the [post-merge audit](../.agents/skills/agent-guidelines-audit/SKILL.md#audit-post-merge-cleanup) in every affected repository, even if the pre-merge audit passed.
 
-Never discard unrelated changes to perform cleanup. If the original checkout is dirty, another worktree still uses the feature branch, the merge did not complete, or the primary branch cannot fast-forward, leave the branch intact and report the exact blocker. Do not use force deletion merely to hide an unmerged branch.
+1. Verify the merged PR, its final head and the resulting commit. Check the original checkout for staged, unstaged and untracked changes and inspect `git worktree list` for other checkouts using the task branch.
+2. Switch the original checkout to the default branch, update it from its upstream with a fast-forward-only pull and prune stale remote-tracking refs. Verify that the default branch and upstream tips match. A local branch ahead of upstream can pass a fast-forward-only pull.
+3. Before deleting a local task branch, verify its current tip is included in the updated default branch. For a squash merge, verify instead that the local tip matches the final PR head and that the squash commit is on the updated default branch. Only then delete the merged local feature branch. Leave unrelated branches alone.
+4. Confirm the remote feature branch is absent when the repository deletes merged branches automatically. Query the remote directly. Verify the final checkout is clean and synchronized and the local task branch is absent before declaring completion.
+
+If the checkout is dirty, another worktree uses the branch, synchronization fails or merge evidence is missing, stop the affected cleanup, preserve the branch and report the exact blocker. Never discard changes, reset a divergent branch or force-delete a branch with unverified work.
 
 ## Logging
 
