@@ -1046,6 +1046,11 @@ func validateAuditSkill(_ errors: inout [String]) {
         "new third-party dependency": "third-party dependency audit",
         "repository-owner approval": "third-party dependency approval gate",
         "no unresolved P0/P1 blocker remains": "Codex review stopping rule",
+        "normal executable path, installed version before and after any upgrade, stable release tag and UTC verification time":
+            "local CLI review evidence",
+        "upgraded the same installation through its package manager": "local CLI upgrade audit",
+        "A substitute executable, failed upgrade, version mismatch or missing evidence keeps the review pending":
+            "local CLI audit stopping rule",
         "## Audit Xcode project settings": "Xcode project-settings audit",
         "Xcode/ProjectSettings.md": "shared Xcode project-settings guide reference",
         "ProjectSettings.md#project-configuration-format": "new project format audit",
@@ -1160,7 +1165,10 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
         "`git status --porcelain=v1`",
         "verify `git rev-parse HEAD` matches the PR's full head commit ID",
         "confirm the fetched ref resolves to the same base commit",
-        "codex review -c 'model=\"gpt-6.2-sol\"' -c 'review_model=\"gpt-6.2-sol\"'",
+        "gh api repos/openai/codex/releases/latest --jq .tag_name",
+        "Never switch installations, download a temporary executable, use a one-off package runner, override `PATH`",
+        "verified executable path, installed version before and after any upgrade, stable release tag, and UTC verification time",
+        "\"$codex_path\" review -c 'model=\"gpt-6.2-sol\"' -c 'review_model=\"gpt-6.2-sol\"'",
         "-c 'model_reasoning_effort=\"high\"' --base refs/remotes/origin/main",
         "full base and head commit IDs, outcome, and P0/P1 dispositions",
         "codex_review_configuration = enabled | disabled | unknown",
@@ -1184,13 +1192,21 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
     for concept in required where !guide.contains(concept) {
         errors.append("Guidelines/GitHub/PullRequests.md: missing Codex review evidence rule: \(concept)")
     }
+    for forbidden in ["select an already-current executable", "If switching clients"] where guide.contains(forbidden) {
+        errors.append("Guidelines/GitHub/PullRequests.md: obsolete local Codex review alternative: \(forbidden)")
+    }
     for forbidden in ["No review yet means pending", "Wait for the configured Codex review to finish"]
     where guide.contains(forbidden) {
         errors.append("Guidelines/GitHub/PullRequests.md: unconditional Codex review gate: \(forbidden)")
     }
     let outcomes = [
         "Missing, failed, or incomplete local review | Pending",
-        "CLI was stale at review start or version evidence is missing | Pending",
+        "Installed version matches stable | Proceed without reinstalling",
+        "Installed version is behind, even if another copy is current | Upgrade that installation through its owning package manager",
+        "Upgrade succeeds | Repeat `codex_path=$(command -v codex)` and `\"$codex_path\" --version`. Proceed only if the same installation now matches stable",
+        "Upgrade fails or the package manager lags | Report the blocker and keep the review pending",
+        "Installation or stable release cannot be verified, or versions still differ | Report the blocker and keep the review pending",
+        "Substitute CLI, version mismatch, or missing installation evidence | Pending",
         "Model or effort differs from policy or lacks run evidence | Pending",
         "Review tied to a stale base or head without verified closure | Pending",
         "Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared",

@@ -74,7 +74,9 @@ A local declaration of intent, a successful local review, a green policy check, 
 
 ## Audit local PR review evidence
 
-When a PR relies on a completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review), verify that its PR record identifies the model and reasoning effort observed in that run and meets the linked policy for the reviewed base and head. Check that the PR also records the version of the executable used, the upstream stable release tag, and the UTC check time at review start. Compare the recorded versions for that run, including when a newer release has appeared since. A stale executable, missing version evidence, or an unverified model or effort leaves the review gate pending. Reuse the existing run evidence. This check applies at review verification and merge readiness, after the review has run.
+At review verification and again before merge, check the PR record for each completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review). Verify the reviewed base and head, method, observed model and reasoning effort, outcome and P0/P1 dispositions. Require the normal executable path, installed version before and after any upgrade, stable release tag and UTC verification time.
+
+Compare the version used for the review with the stable tag recorded at review start. A later release alone does not invalidate that run. Accept an already-current installation without reinstalling. If it was behind, require evidence that the agent upgraded the same installation through its package manager, resolved it again and ran the review with the verified executable. A substitute executable, failed upgrade, version mismatch or missing evidence keeps the review pending and blocks audit completion.
 
 ## Audit package logging identity
 
