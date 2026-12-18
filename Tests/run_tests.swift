@@ -1064,6 +1064,24 @@ let tests: [(String, () throws -> Void)] = [
                     "verify that CI is green",
                     "missing review-policy runner placement evidence"
                 ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "normal executable path, installed version before and after any upgrade",
+                    "final CLI version",
+                    "missing local CLI review evidence"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "upgraded the same installation through its package manager",
+                    "selected another installation",
+                    "missing local CLI upgrade audit"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "failed upgrade, version mismatch or missing evidence keeps the review pending",
+                    "failed upgrade, version mismatch or missing evidence allows the review to pass",
+                    "missing local CLI audit stopping rule"
+                ),
             ]
             for (relativePath, original, replacement, diagnostic) in mutations {
                 try withTemporaryDirectory { temporary in

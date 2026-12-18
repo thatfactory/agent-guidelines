@@ -1046,6 +1046,11 @@ func validateAuditSkill(_ errors: inout [String]) {
         "new third-party dependency": "third-party dependency audit",
         "repository-owner approval": "third-party dependency approval gate",
         "no unresolved P0/P1 blocker remains": "Codex review stopping rule",
+        "normal executable path, installed version before and after any upgrade, stable release tag and UTC verification time":
+            "local CLI review evidence",
+        "upgraded the same installation through its package manager": "local CLI upgrade audit",
+        "A substitute executable, failed upgrade, version mismatch or missing evidence keeps the review pending":
+            "local CLI audit stopping rule",
         "## Audit Xcode project settings": "Xcode project-settings audit",
         "Xcode/ProjectSettings.md": "shared Xcode project-settings guide reference",
         "ProjectSettings.md#project-configuration-format": "new project format audit",

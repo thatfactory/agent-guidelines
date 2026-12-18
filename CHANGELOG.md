@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - Require agents to upgrade the user's normal Codex CLI installation when it falls behind stable before a local review. Review-policy revision 5 disallows substitute executables and requires the path, installed version before and after any upgrade, stable tag and UTC verification time in the PR.
+- Update the completion audit to verify that the review ran with the normal installation and that any required upgrade succeeded.
 
 ## [0.0.70] - 2026-12-16
 
