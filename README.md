@@ -98,7 +98,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.71 \
+  0.0.72 \
   --squash
 ```
 
@@ -127,7 +127,7 @@ Keep the subtree tracked, but add this to the consumer's tracked `.gitattributes
 AgentGuidelines/** linguist-generated
 ```
 
-Copy and adapt [the consumer template](Templates/AGENTS.md). Place its marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the repository-root `AGENTS.md` so agents see it before choosing where to work. Keep the version-marked code-review contract, PR-lifecycle contract, documentation-maintenance contract, external-dependency contract, and runtime-observability contract directly in that file as well. Use the rest of the file for product context, physical folders, applicable guides, and local exceptions.
+Copy and adapt [the consumer template](Templates/AGENTS.md). Place its marked [Task checkout](Templates/AGENTS.md#task-checkout) and [Post-merge cleanup](Templates/AGENTS.md#post-merge-cleanup) sections near the top of the repository-root `AGENTS.md` so agents see them before choosing where to work. Keep the version-marked code-review contract, PR-lifecycle contract, documentation-maintenance contract, external-dependency contract, and runtime-observability contract directly in that file as well. Use the rest of the file for product context, physical folders, applicable guides, and local exceptions.
 
 For a new or existing SHA-256 GitHub consumer, complete the [Codex Cloud automatic review setup](Guidelines/GitHub/PullRequests.md#configure-automatic-review-for-sha-256-repositories) when adopting this guidance.
 
@@ -163,7 +163,7 @@ Validate the checked-in consumer integration directly or through the completion-
 AgentGuidelines/Scripts/validate_consumer_setup.swift
 ```
 
-The native Swift validator checks the version-marked root Task Checkout, Code Review, PR Lifecycle, Documentation Maintenance, External Dependency, and Runtime Observability contracts, Codex subtree-review scope, `.gitattributes`, local guide links, and the audit-skill symlink. When the root `AGENTS.md` links the shared Swift-format guide, it also requires both configuration symlinks and a non-mutating `lint-strict` CI invocation. Pass `--require-swift-format` only when auditing formatter adoption before adding that guide link.
+The native Swift validator checks the version-marked root Task Checkout, Post-merge Cleanup, Code Review, PR Lifecycle, Documentation Maintenance, External Dependency, and Runtime Observability contracts, Codex subtree-review scope, `.gitattributes`, local guide links, and the audit-skill symlink. When the root `AGENTS.md` links the shared Swift-format guide, it also requires both configuration symlinks and a non-mutating `lint-strict` CI invocation. Pass `--require-swift-format` only when auditing formatter adoption before adding that guide link.
 
 ## Update a consumer
 
@@ -173,7 +173,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.71 \
+  0.0.72 \
   --squash
 ```
 
@@ -181,7 +181,7 @@ For SHA-256, download and verify the target bundle using the installation steps.
 
 A history converted from SHA-1 can retain SHA-1 subtree trailers, and a squash merge can drop the previous subtree commits. If either condition prevents a pull, verify the installed tree first. For an older SHA-256 subtree, the target release's verified bundle can supply the installed tag through the provenance verifier's final argument. On the clean update branch, remove `AgentGuidelines/` with `git rm -r -- AgentGuidelines`, commit that removal, then re-import the target with the format-specific `git subtree add` command above. Verify the final tree and the PR diff. Where the merge policy preserves subtree commits, later updates can use `git subtree pull`. Squash-only repositories can repeat the verified re-import when needed.
 
-Confirm `AgentGuidelines/VERSION` and review the subtree diff. Copy the marked [Task checkout section](Templates/AGENTS.md#task-checkout) near the top of the project's own `AGENTS.md` when first adopting it. Synchronize new or revised root contracts from the template, run `AgentGuidelines/Scripts/validate_consumer_setup.swift`, and run the consumer's relevant tests. Keep the subtree update separate from unrelated changes, and identify the old and new versions plus the central release or pull request in the consumer pull-request description.
+Confirm `AgentGuidelines/VERSION` and review the subtree diff. Copy the marked [Post-merge cleanup section](Templates/AGENTS.md#post-merge-cleanup) unchanged beside [Task checkout](Templates/AGENTS.md#task-checkout) in the root `AGENTS.md`. Reconcile any existing cleanup reminder with the contract and keep additional local requirements outside its markers. Synchronize new or revised root contracts from the template, run `AgentGuidelines/Scripts/validate_consumer_setup.swift`, and run the consumer's relevant tests. Keep the subtree update separate from unrelated changes, and identify the old and new versions plus the central release or pull request in the consumer pull-request description.
 
 For managed Codex review instructions, use the [review-policy synchronizer](ReviewPolicy/README.md#profiles-and-synchronization) to update the contracts and published provenance together. Check freshness on the current PR head before merging.
 

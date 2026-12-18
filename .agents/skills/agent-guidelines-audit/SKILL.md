@@ -1,6 +1,6 @@
 ---
 name: agent-guidelines-audit
-description: Audit completed repository work and checked-in consumer integration against applicable agent-guidelines, local AGENTS.md instructions, requested scope, and declared validation workflow. Check app identity and menu bar focus before committing or pushing application changes. Use after implementing changes and before claiming completion, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release. Do not use for simple answers, read-only exploration, or work that is still actively being implemented.
+description: Audit completed repository work and checked-in consumer integration against applicable agent-guidelines, local AGENTS.md instructions, requested scope, and declared validation workflow. Check app identity and menu bar focus before committing or pushing application changes. Use after implementing changes, after each in-scope PR merges and before claiming completion, handing work to the user, preparing, opening, or updating a pull request, declaring merge readiness, or preparing a release. Do not use for simple answers, read-only exploration, or work that is still actively being implemented.
 ---
 
 # Agent Guidelines Audit
@@ -392,6 +392,15 @@ When the shared Swift-format guide applies:
 
 Use fresh successful evidence already produced in the same task instead of rerunning expensive checks without reason. Distinguish automated compilation and simulator evidence from hardware, signing, deployment, or manual validation that automation cannot prove.
 
+## Audit post-merge cleanup
+
+After each in-scope PR merges, apply [post-merge cleanup](../../../Guidelines/Development.md#post-merge-cleanup) in every affected repository before final handoff. Skip this step for unmerged PRs. A pre-merge audit or passing consumer setup check cannot establish cleanup.
+
+- Record the merged PR and commit, task branch and merge evidence before deletion. For a squash merge, compare the local tip with the final PR head and verify the squash commit is an ancestor of the updated default branch. If the branch is already absent, record that observation.
+- In the original checkout, inspect `git status --short --branch --untracked-files=all`, compare `HEAD` with the refreshed upstream and check the local branch list. Require a clean default branch at the upstream tip and no remaining local task branch.
+- Where auto-deletion is enabled, verify a successful remote query such as `git ls-remote --heads <remote> refs/heads/<task-branch>` returns no matching ref. A failed query leaves removal unverified.
+- Report the result per repository. Missing evidence or a blocked cleanup prevents claiming completion. Preserve unrelated work and identify the affected branch and blocker.
+
 ## Resolve findings
 
 - When the user authorized implementation, fix safe in-scope findings and rerun the affected checks.
@@ -405,6 +414,7 @@ Summarize:
 
 - the instruction and guideline areas audited;
 - consumer-integration validation and any drift found;
+- after a merge, cleanup evidence or blockers for each affected repository;
 - applicable scheduler changes, deployment status and dispatch evidence;
 - applicable macOS runner selectors, actual job placement, and runner trust evidence;
 - networking applicability, typed/native implementation evidence, exceptions or migration deferrals, and relevant validation;

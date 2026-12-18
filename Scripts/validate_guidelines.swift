@@ -1019,6 +1019,9 @@ func validateAuditSkill(_ errors: inout [String]) {
         "before claiming completion": "completion trigger",
         "git diff --check": "diff validation",
         "validate_consumer_setup.swift": "consumer integration validation",
+        "## Audit post-merge cleanup": "post-merge audit section",
+        "Guidelines/Development.md#post-merge-cleanup": "post-merge policy link",
+        "Missing evidence or a blocked cleanup prevents claiming completion": "cleanup completion gate",
         "Perform the mandatory [native-component and presentation decision check]": "mandatory native-component audit",
         "## Audit native components and presentation": "native-component audit section",
         "Guidelines/Swift/SwiftUI.md#native-components-and-presentation": "authoritative native-component policy link",
@@ -1131,6 +1134,8 @@ func validateAuditSkill(_ errors: inout [String]) {
     if let template = readText(agentsTemplate, errors: &errors) {
         let requiredTemplateValues = [
             "AgentGuidelines/Guidelines/Development.md": "Development.md pointer",
+            "BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1": "post-merge cleanup contract",
+            "the local tip matches the final PR head": "squash merge verification",
             "BEGIN THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1": "documentation-maintenance contract",
             "BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2": "external-dependency contract",
             "BEGIN THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1": "runtime-observability contract",

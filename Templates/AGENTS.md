@@ -8,6 +8,14 @@ Before starting a new implementation task, inspect the existing checkout for sta
 If the checkout where the work must happen is dirty or another obstruction prevents a clean start, stop work on the task or goal before switching branches or editing files. Identify the affected paths or blocker and ask the owner how to proceed, including whether specific changes may be discarded. Preserve the checkout until the owner answers. Do not stash, commit, carry over, or discard existing changes, or create another checkout to bypass the decision.
 <!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->
 
+<!-- BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->
+## Post-merge cleanup
+
+After each in-scope PR merges, complete [post-merge cleanup](AgentGuidelines/Guidelines/Development.md#post-merge-cleanup) in every affected repository. Return the original checkout to the default branch, pull with `--ff-only` and prune stale remote-tracking refs. Delete only the verified merged local task branch. For a squash merge, first verify that the local tip matches the final PR head and that the squash commit is on the default branch.
+
+If the checkout is dirty, another worktree uses the branch, synchronization fails or the merge is uncertain, preserve the branch and unrelated work and report the blocker. Before claiming completion, verify a clean checkout at the upstream tip, local task branch removal and remote branch absence where auto-deletion is enabled.
+<!-- END THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->
+
 ## Context
 
 Describe the product or package, supported platforms, and durable constraints. Link to the project README or product documentation instead of duplicating it.
