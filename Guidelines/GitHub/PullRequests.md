@@ -43,23 +43,34 @@ Report only substantiated P0/P1 regressions introduced or materially exposed by 
 
 1. Use a clean checkout of the candidate branch. Confirm the working tree is clean with `git status --porcelain=v1` and verify `git rev-parse HEAD` matches the PR's full head commit ID.
 2. Read the PR's base repository, branch, and full base commit ID. Fetch the branch from that repository and confirm the fetched ref resolves to the same base commit. For example, on a PR targeting `origin`'s `main`, run `git fetch origin main` and verify `git rev-parse refs/remotes/origin/main`. Ensure the checkout has sufficient history to compute the merge base.
-3. On the machine running the review, identify the executable you will use (`command -v codex` for a shell invocation) and run its `--version`. Compare the version with [OpenAI’s latest stable Codex CLI release](https://github.com/openai/codex/releases/latest). For example, `gh api repos/openai/codex/releases/latest --jq .tag_name` returns the upstream tag in the form `rust-vX.Y.Z`. Require an exact stable version match at review start. If stale, update through the installation’s package manager (for a Homebrew cask, `brew upgrade --cask codex`) or select an already-current executable, then recheck and use that same executable for the review. If either version cannot be verified, leave the review pending.
+3. At review start, resolve the user's normal persistent installation with `codex_path=$(command -v codex)`. Record the path and run `"$codex_path" --version`. Query [OpenAI’s latest stable Codex CLI release](https://github.com/openai/codex/releases/latest) with `gh api repos/openai/codex/releases/latest --jq .tag_name`. Compare the installed version with the exact version after stripping `rust-v` from the tag.
+
+   | Installation check | Action |
+   | --- | --- |
+   | Installed version matches stable | Proceed without reinstalling |
+   | Installed version is behind, even if another copy is current | Upgrade that installation through its owning package manager (`brew upgrade --cask codex` for the Homebrew cask) |
+   | Upgrade succeeds | Repeat `codex_path=$(command -v codex)` and `"$codex_path" --version`. Proceed only if the same installation now matches stable |
+   | Upgrade fails or the package manager lags | Report the blocker and keep the review pending |
+   | Installation or stable release cannot be verified, or versions still differ | Report the blocker and keep the review pending |
+
+   Never switch installations, download a temporary executable, use a one-off package runner, override `PATH`, or use a wrapper to bypass an upgrade. A review run with a substitute cannot satisfy the gate.
+
 4. Use GPT-6.2 Sol with High reasoning effort by default. Extra High (`xhigh`) is also permitted, for example when tracing a change across several interacting components. Pin the session model, review model, and effort for this invocation. For the verified `origin/main` example, run:
 
    ```sh
-   codex review -c 'model="gpt-6.2-sol"' -c 'review_model="gpt-6.2-sol"' \
+   "$codex_path" review -c 'model="gpt-6.2-sol"' -c 'review_model="gpt-6.2-sol"' \
      -c 'model_reasoning_effort="high"' --base refs/remotes/origin/main
    ```
 
-   For interactive review, launch `codex` with the same three overrides, then run `/review`, choose **Review against a base branch**, and select the verified target ref. Both methods compare from the merge base and cover earlier commits in the PR.
+   For interactive review, launch `"$codex_path"` with the same three overrides, then run `/review`, choose **Review against a base branch**, and select the verified target ref. Both methods compare from the merge base and cover earlier commits in the PR.
 
-5. Verify the effective model and effort from the review run, for example from its CLI header with both model overrides pinned. If the client rejects the model, check its version and model catalog (`codex --version` and `codex debug models`). If switching clients, repeat the version check before retrying with the required model. Keep the gate pending if selection or verification fails. Do not retry with Astra, Luna, or another model.
-6. Confirm the checkout is still clean and the PR base and head still match the reviewed pair. Record the installed CLI version, upstream release tag, and UTC check time alongside the observed model and effort, review method, full base and head commit IDs, outcome, and P0/P1 dispositions in the PR. Verify the record again before merge using the release observed at review start. A subsequent CLI release alone does not invalidate a completed review. If the base or head changes, apply [the remediation and integration rules below](#remediation-and-convergence) to determine whether the review still covers the change.
+5. Verify the effective model and effort from the review run, for example from its CLI header with both model overrides pinned. If the client rejects the model, inspect the same installation with `"$codex_path" --version` and `"$codex_path" debug models`. Repeat step 3 before retrying. Keep the gate pending if selection or verification fails. Do not retry with Astra, Luna, or another model.
+6. Confirm the checkout is still clean and the PR base and head still match the reviewed pair. Record the verified executable path, installed version before and after any upgrade, stable release tag, and UTC verification time alongside the observed model and effort, review method, full base and head commit IDs, outcome, and P0/P1 dispositions in the PR. Verify the record again before merge using the release observed at review start. A subsequent CLI release alone does not invalidate a completed review. If the base or head changes, apply [the remediation and integration rules below](#remediation-and-convergence) to determine whether the review still covers the change.
 
 | Local review evidence | Codex review gate |
 | --- | --- |
 | Missing, failed, or incomplete local review | Pending |
-| CLI was stale at review start or version evidence is missing | Pending |
+| Substitute CLI, version mismatch, or missing installation evidence | Pending |
 | Model or effort differs from policy or lacks run evidence | Pending |
 | Review tied to a stale base or head without verified closure | Pending |
 | Completed local review for the verified base and head with dispositioned findings | Satisfied when all blockers are cleared |

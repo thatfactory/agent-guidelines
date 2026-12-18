@@ -527,8 +527,27 @@ let tests: [(String, () throws -> Void)] = [
                     "Missing, failed, or incomplete local review | Satisfied"
                 ),
                 (
-                    "CLI was stale at review start or version evidence is missing | Pending",
-                    "CLI was stale at review start or version evidence is missing | Satisfied"
+                    "Proceed without reinstalling", "Reinstall every time"
+                ),
+                (
+                    "Upgrade that installation through its owning package manager", "Use the other copy"
+                ),
+                (
+                    "Proceed only if the same installation now matches stable", "Proceed after any successful upgrade"
+                ),
+                (
+                    "Upgrade fails or the package manager lags | Report the blocker and keep the review pending",
+                    "Upgrade fails or the package manager lags | Proceed"
+                ),
+                (
+                    "Installation or stable release cannot be verified, or versions still differ | Report the blocker and keep the review pending",
+                    "Installation or stable release cannot be verified, or versions still differ | Proceed"
+                ),
+                ("installed version before and after any upgrade", "final version only"),
+                ("Repeat step 3 before retrying.", "If switching clients, select an already-current executable."),
+                (
+                    "Substitute CLI, version mismatch, or missing installation evidence | Pending",
+                    "Substitute CLI, version mismatch, or missing installation evidence | Satisfied"
                 ),
                 (
                     "Model or effort differs from policy or lacks run evidence | Pending",
@@ -578,8 +597,8 @@ let tests: [(String, () throws -> Void)] = [
                 try createConsumerFixture(at: consumer, isPackage: false)
                 let agents = consumer.appendingPathComponent("AGENTS.md")
                 let contents = try String(contentsOf: agents, encoding: .utf8)
-                let current = "THATFACTORY PR LIFECYCLE CONTRACT v4"
-                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v3"
+                let current = "THATFACTORY PR LIFECYCLE CONTRACT v5"
+                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v4"
                 let obsolete =
                     "<!-- BEGIN \(previous) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(previous) -->\n"
                 let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", consumer.path]
