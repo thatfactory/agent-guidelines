@@ -25,6 +25,7 @@ Do not inspect or require the user's global Codex instructions. They are user-le
 Review the actual change rather than only checking whether files exist:
 
 - Confirm every requested outcome is implemented and no material behavior was dropped.
+- Perform the [MCP interface check](#audit-mcp-interfaces) on every completion audit.
 - Confirm physical folders, familiar domain grouping, filenames, declaration order, type ownership, namespacing, documentation, and `MARK` organization follow the applicable guides. Distinguish values that describe data from tools that primarily execute algorithms or accumulate behavior.
 - For Redux applications, trace actions, state, reducers, middleware, services, tools, presentation models, views, and side-effect results through the complete data flow. Confirm each Redux component folder contains only that component type.
 - Check that framework objects, persistence, logging, and asynchronous work remain in their allowed boundaries.
@@ -136,6 +137,12 @@ Apply [macOS runner selection](../../../Guidelines/CICD.md#macos-runner-selectio
 When creating or changing a Swift package README, adopting the badge policy, or auditing package documentation, inspect the actual README badge URLs and labels against [README badges](../../../Guidelines/Packages.md#readme-badges). Omit Updated/last-commit-date and Revision/latest-release-version badges unless the repository documents the guide's specific exception. Distinguish release-version endpoints from Release/publishing workflow-status badges; keep the latter when they describe the package's own workflow. A Release label alone does not identify which kind it is.
 
 For authorized implementation, remove unjustified date/version badges and correct affected documentation; for review-only work, report the badge and missing rationale. An undocumented date/version badge in scope prevents audit completion. Record the inspected README, retained workflow-status badges, and any accepted exception. Do not create badges or release workflows solely to fill an inapplicable slot.
+
+## Audit MCP interfaces
+
+Read the root [MCP decision](../../../Guidelines/MCP.md#repository-decision). Apply the [static audit](../../../Guidelines/MCP.md#static-audit) to every declared interface or assess the project-specific skip against the source. Verify the [latest stable SDK](../../../Guidelines/MCP.md#latest-stable-sdk) for each distinct owner, including shared adapters. Compare both version and revision. The offline setup check alone cannot establish compliance.
+
+Missing or contradictory decisions, unsupported skips, absent bindings, SDK mismatches and unverified evidence block audit completion. Require no runtime proof for this check.
 
 ## Audit networking
 
@@ -414,6 +421,7 @@ Summarize:
 
 - the instruction and guideline areas audited;
 - consumer-integration validation and any drift found;
+- MCP decision, source location or skip rationale, applicable SDK comparison evidence and verdict;
 - after a merge, cleanup evidence or blockers for each affected repository;
 - applicable scheduler changes, deployment status and dispatch evidence;
 - applicable macOS runner selectors, actual job placement, and runner trust evidence;

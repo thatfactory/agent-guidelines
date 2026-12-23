@@ -75,6 +75,7 @@ See the [Codex and Xcode workflow](Guidelines/Xcode/MCP.md#codex-and-xcode) for 
 - [GitHub pull requests](Guidelines/GitHub/PullRequests.md)
 - [Localization](Guidelines/Localization.md)
 - [Logging](Guidelines/Logging.md)
+- [MCP interfaces](Guidelines/MCP.md)
 - [Networking](Guidelines/Networking.md)
 - [Redux architecture and physical folder organization](Guidelines/Architecture/Redux.md)
 - [Swift](Guidelines/Swift/Swift.md)
@@ -98,7 +99,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.72 \
+  0.0.73 \
   --squash
 ```
 
@@ -128,6 +129,8 @@ AgentGuidelines/** linguist-generated
 ```
 
 Copy and adapt [the consumer template](Templates/AGENTS.md). Place its marked [Task checkout](Templates/AGENTS.md#task-checkout) and [Post-merge cleanup](Templates/AGENTS.md#post-merge-cleanup) sections near the top of the repository-root `AGENTS.md` so agents see them before choosing where to work. Keep the version-marked code-review contract, PR-lifecycle contract, documentation-maintenance contract, external-dependency contract, and runtime-observability contract directly in that file as well. Use the rest of the file for product context, physical folders, applicable guides, and local exceptions.
+
+On installation or upgrade, write the local [MCP decision](Guidelines/MCP.md#repository-decision) in the root `AGENTS.md`. The setup validator checks the declaration offline. The [completion audit](.agents/skills/agent-guidelines-audit/SKILL.md#audit-mcp-interfaces) checks interface presence or the reason for skipping it and verifies the latest stable SDK where applicable.
 
 For a new or existing SHA-256 GitHub consumer, complete the [Codex Cloud automatic review setup](Guidelines/GitHub/PullRequests.md#configure-automatic-review-for-sha-256-repositories) when adopting this guidance.
 
@@ -173,7 +176,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.72 \
+  0.0.73 \
   --squash
 ```
 

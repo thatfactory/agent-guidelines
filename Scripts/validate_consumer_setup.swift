@@ -192,25 +192,8 @@ func markdownFence(in line: String) -> (character: Character, length: Int, suffi
     return (character, length, content.dropFirst(length))
 }
 
-/// Returns whether a line is eligible to be the title of a Setext License heading.
-func isSetextLicenseTitle(_ line: String) -> Bool {
-    let indentation = line.prefix(while: { $0 == " " }).count
-    guard indentation <= 3 else { return false }
-    return line.dropFirst(indentation).trimmingCharacters(in: .whitespaces)
-        .localizedCaseInsensitiveCompare("License") == .orderedSame
-}
-
-/// Validates package README license content without inspecting vendored or non-package documentation.
-func validatePackageReadme(consumerRoot: URL, errors: inout [String]) {
-    guard FileManager.default.fileExists(atPath: consumerRoot.appendingPathComponent("Package.swift").path) else {
-        return
-    }
-    let readmeURL = consumerRoot.appendingPathComponent("README.md")
-    guard FileManager.default.fileExists(atPath: readmeURL.path),
-        let contents = readText(readmeURL, errors: &errors, label: "consumer package README")
-    else {
-        return
-    }
+/// Blanks fenced code so examples cannot supply document headings or fields.
+func outsideMarkdownFences(_ contents: String) -> String {
     var outsideFences: [String] = []
     var activeFence: (character: Character, length: Int)?
     for line in contents.components(separatedBy: .newlines) {
@@ -231,7 +214,74 @@ func validatePackageReadme(consumerRoot: URL, errors: inout [String]) {
             outsideFences.append(line)
         }
     }
-    let governedContents = outsideFences.joined(separator: "\n")
+    return outsideFences.joined(separator: "\n")
+}
+
+/// Checks the local declaration offline. The completion audit evaluates its evidence.
+func validateMCPDecision(_ contents: String, errors: inout [String]) {
+    let label = "consumer AGENTS.md: MCP"
+    let visible = outsideMarkdownFences(contents).replacingOccurrences(
+        of: #"(?s)<!--.*?(?:-->|\z)"#, with: "", options: .regularExpression)
+    var inSection = false
+    var sections = 0
+    var fields: [String: String] = [:]
+    for line in visible.components(separatedBy: .newlines) {
+        if !matches(#"^ {0,3}#{1,2}(?:[ \t]|$)"#, in: line).isEmpty {
+            inSection = !matches(#"^ {0,3}##[ \t]+MCP(?:[ \t]+#+)?[ \t]*$"#, in: line).isEmpty
+            if inSection { sections += 1 }
+            continue
+        }
+        guard inSection, let match = matches(#"^ {0,3}(Decision|Interface|Reason)[ \t]*:(.*)$"#, in: line).first,
+            let key = capture(1, from: match, in: line), let raw = capture(2, from: match, in: line)
+        else { continue }
+        let value = raw.trimmingCharacters(in: .whitespaces)
+        if fields.updateValue(value, forKey: key) != nil {
+            errors.append("\(label) duplicate \(key) field")
+        }
+        let placeholder = #"(?i)^(?:n/?a|none|later|tbd|todo|placeholder|not applicable|<[^>]*>|\[.*\])\.?$"#
+        if value.rangeOfCharacter(from: .letters) == nil || !matches(placeholder, in: value).isEmpty {
+            errors.append("\(label) requires a concrete \(key) value")
+        }
+    }
+    guard sections == 1 else {
+        errors.append("\(label) requires exactly one '## MCP' section")
+        return
+    }
+    guard let decision = fields["Decision"], ["Implements", "Shared", "Skipped"].contains(decision) else {
+        errors.append("\(label) Decision must be Implements, Shared or Skipped")
+        return
+    }
+    if decision == "Skipped" && fields["Interface"] != nil {
+        errors.append("\(label) Skipped contradicts an Interface field")
+    }
+    if decision != "Skipped" && fields["Interface"] == nil {
+        errors.append("\(label) \(decision) requires an Interface field")
+    }
+    if decision != "Implements" && fields["Reason"] == nil {
+        errors.append("\(label) \(decision) requires a Reason field")
+    }
+}
+
+/// Returns whether a line is eligible to be the title of a Setext License heading.
+func isSetextLicenseTitle(_ line: String) -> Bool {
+    let indentation = line.prefix(while: { $0 == " " }).count
+    guard indentation <= 3 else { return false }
+    return line.dropFirst(indentation).trimmingCharacters(in: .whitespaces)
+        .localizedCaseInsensitiveCompare("License") == .orderedSame
+}
+
+/// Validates package README license content without inspecting vendored or non-package documentation.
+func validatePackageReadme(consumerRoot: URL, errors: inout [String]) {
+    guard FileManager.default.fileExists(atPath: consumerRoot.appendingPathComponent("Package.swift").path) else {
+        return
+    }
+    let readmeURL = consumerRoot.appendingPathComponent("README.md")
+    guard FileManager.default.fileExists(atPath: readmeURL.path),
+        let contents = readText(readmeURL, errors: &errors, label: "consumer package README")
+    else {
+        return
+    }
+    let governedContents = outsideMarkdownFences(contents)
     let lines = governedContents.components(separatedBy: .newlines)
     let hasSetextLicenseHeading = lines.indices.dropLast().contains { index in
         isSetextLicenseTitle(lines[index]) && !matches(readmeSetextUnderlinePattern, in: lines[index + 1]).isEmpty
@@ -367,6 +417,7 @@ func validateConsumerSetup(
         where !agents.contains(value) {
             errors.append("consumer AGENTS.md: missing Codex review scope value '\(value)'")
         }
+        validateMCPDecision(agents, errors: &errors)
         validateAgentLinks(agentsURL: agentsURL, contents: agents, errors: &errors)
         swiftFormatAdopted = swiftFormatAdopted || adoptsSwiftFormat(agents)
     }

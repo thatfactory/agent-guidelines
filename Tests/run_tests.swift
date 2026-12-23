@@ -78,11 +78,20 @@ func initializeRepository(at root: URL) throws {
     try git("config", "user.name", "Agent", in: root)
 }
 
+func consumerInstructions(mcpSection: String) throws -> String {
+    let template = try String(
+        contentsOf: repositoryRoot.appendingPathComponent("Templates/AGENTS.md"), encoding: .utf8)
+    guard let start = template.range(of: "## MCP\n"), let end = template.range(of: "## Shared guidelines"),
+        start.lowerBound < end.lowerBound
+    else { throw TestFailure(description: "missing MCP section in template") }
+    return template.replacingCharacters(in: start.lowerBound..<end.lowerBound, with: mcpSection + "\n\n")
+}
+
 func createConsumerFixture(at root: URL, isPackage: Bool, readme: String? = nil) throws {
     try fileManager.createSymbolicLink(
         at: root.appendingPathComponent("AgentGuidelines"), withDestinationURL: repositoryRoot)
-    try fileManager.copyItem(
-        at: repositoryRoot.appendingPathComponent("Templates/AGENTS.md"),
+    try write(
+        consumerInstructions(mcpSection: "## MCP\n\nDecision: Skipped\nReason: Layout helpers require a live view."),
         to: root.appendingPathComponent("AGENTS.md"))
     try write("AgentGuidelines/** linguist-generated\n", to: root.appendingPathComponent(".gitattributes"))
     let skillParent = root.appendingPathComponent(".agents/skills")
@@ -142,6 +151,56 @@ let tests: [(String, () throws -> Void)] = [
                 try write("Second revision.\n", to: reference)
                 let changed = try run(command)
                 try require(changed.succeeded && changed.output != original.output, changed.output)
+            }
+        }
+    ),
+    (
+        "MCP decisions require one visible declaration and consistent local fields",
+        {
+            try withTemporaryDirectory { root in
+                try createConsumerFixture(at: root, isPackage: false)
+                let agents = root.appendingPathComponent("AGENTS.md")
+                let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", root.path]
+                let implemented = "## MCP\nDecision: Implements\nInterface: Reader registers lookup in Reader.swift."
+                let shared = "## MCP\nDecision: Shared\nInterface: Reader exposes this catalog through lookup."
+                let skipped = "## MCP\nDecision: Skipped\nReason: Layout helpers require a live view."
+                for section in [
+                    implemented, shared + "\nReason: A second server would duplicate lookup.",
+                    skipped + "\n~~~markdown\n\(implemented)\n~~~\n<!--\n\(shared)\n-->",
+                ] {
+                    try write(consumerInstructions(mcpSection: section), to: agents)
+                    let result = try run(command)
+                    try require(result.succeeded, result.output)
+                }
+                for section in [
+                    "", "<!--\n\(skipped)\n-->", "```md\n\(implemented)\n```", skipped + "\n" + skipped,
+                    "## MCP\nDecision: Planned", "## MCP\nDecision: Implements", shared,
+                    "## MCP\nDecision: Shared\nReason: Another server duplicates lookup.",
+                    "## MCP\nDecision: Skipped\n## Other\nReason: Belongs to another section.",
+                    "## MCP\nDecision: Skipped\nReason: <!-- hidden -->", "## MCP\nDecision: Skipped\nReason: N/A",
+                    "## MCP\nDecision: Implements\nInterface: <target>", skipped + "\nInterface: Reader.swift",
+                    implemented + "\nDecision: Skipped", skipped + "\nReason: Duplicate field.",
+                ] {
+                    try write(consumerInstructions(mcpSection: section), to: agents)
+                    let result = try run(command)
+                    try require(
+                        !result.succeeded && result.output.contains("consumer AGENTS.md: MCP"),
+                        "expected MCP rejection for \(section): \(result.output)")
+                }
+            }
+        }
+    ),
+    (
+        "central validator protects the static MCP audit and SDK check",
+        {
+            try withTemporaryDirectory { fixture in
+                try copyRepositoryFixture(to: fixture)
+                let skill = fixture.appendingPathComponent(".agents/skills/agent-guidelines-audit/SKILL.md")
+                let original = try String(contentsOf: skill, encoding: .utf8)
+                let link = "../../../Guidelines/MCP.md#latest-stable-sdk"
+                try write(original.replacingOccurrences(of: link, with: "../../../Guidelines/MCP.md"), to: skill)
+                let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
+                try require(!result.succeeded && result.output.contains("missing MCP requirement"), result.output)
             }
         }
     ),
@@ -1734,8 +1793,9 @@ let tests: [(String, () throws -> Void)] = [
             try withTemporaryDirectory { root in
                 try fileManager.createSymbolicLink(
                     at: root.appendingPathComponent("AgentGuidelines"), withDestinationURL: repositoryRoot)
-                try fileManager.copyItem(
-                    at: repositoryRoot.appendingPathComponent("Templates/AGENTS.md"),
+                try write(
+                    consumerInstructions(
+                        mcpSection: "## MCP\nDecision: Implements\nInterface: CLI lists items in Tools.swift."),
                     to: root.appendingPathComponent("AGENTS.md"))
                 try write("AgentGuidelines/** linguist-generated\n", to: root.appendingPathComponent(".gitattributes"))
                 let skillParent = root.appendingPathComponent(".agents/skills")

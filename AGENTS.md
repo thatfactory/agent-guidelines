@@ -12,6 +12,12 @@ If the checkout where the work must happen is dirty or another obstruction preve
 
 This public repository is the versioned source of truth for reusable ThatFactory agent guidance. Keep it generic enough to apply to multiple applications and Swift packages. Product decisions, concrete project paths, and exceptions belong in each consumer repository.
 
+## MCP
+
+Decision: Skipped
+
+Reason: Agents read the versioned guides directly and run the checked-in validators against a checkout. An adapter would duplicate those file and command interfaces.
+
 ## Sources of truth
 
 - Use official Apple documentation for Apple APIs and Xcode behavior.
