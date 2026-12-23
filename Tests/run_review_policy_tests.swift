@@ -226,9 +226,8 @@ let tests: [(String, () throws -> Void)] = [
 
                 let file = consumer.root.appendingPathComponent("AGENTS.md")
                 let installed = try read(file)
-                try require(
-                    installed.contains("gpt-6.2-sol") && installed.contains("`xhigh`"), "local model policy missing")
                 for rule in [
+                    "Explicitly select `gpt-6.3-astra` with `high` reasoning effort by default or `xhigh` when warranted",
                     "normal persistent installation with `command -v codex`",
                     "latest stable Codex CLI release",
                     "If current, proceed without reinstalling",

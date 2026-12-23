@@ -99,7 +99,7 @@ Start a new repository with the [Git object format default](Guidelines/Git/Repos
 git subtree add \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.73 \
+  0.0.74 \
   --squash
 ```
 
@@ -176,7 +176,7 @@ Review the target release's changelog and verify the current committed subtree u
 git subtree pull \
   --prefix=AgentGuidelines \
   https://github.com/thatfactory/agent-guidelines.git \
-  0.0.73 \
+  0.0.74 \
   --squash
 ```
 
@@ -188,7 +188,7 @@ Confirm `AgentGuidelines/VERSION` and review the subtree diff. Copy the marked [
 
 For managed Codex review instructions, use the [review-policy synchronizer](ReviewPolicy/README.md#profiles-and-synchronization) to update the contracts and published provenance together. Check freshness on the current PR head before merging.
 
-When first adopting [Networking](Guidelines/Networking.md), synchronize external-dependency contract v2 and perform the [networking adoption audit](.agents/skills/agent-guidelines-audit/SKILL.md#audit-networking), including existing paths and any explicitly approved migration deferrals.
+Replace the previous external-dependency contract in root `AGENTS.md` with v3 from the [consumer template](Templates/AGENTS.md#external-dependency-policy). It includes standing approvals for [the Swift MCP SDK](Guidelines/MCP.md#standing-dependency-approval) and [Swift HTTP Types](Guidelines/Networking.md#standing-dependency-approval). When first adopting [Networking](Guidelines/Networking.md), perform the [networking adoption audit](.agents/skills/agent-guidelines-audit/SKILL.md#audit-networking), including existing paths and any explicitly approved migration deferrals.
 
 ## Upgrade a consumer's Xcode
 

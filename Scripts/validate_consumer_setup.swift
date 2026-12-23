@@ -14,12 +14,12 @@ let cleanupContractBegin = "<!-- BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v
 let cleanupContractEnd = "<!-- END THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->"
 let contractBegin = "<!-- BEGIN THATFACTORY CODE REVIEW CONTRACT v3 -->"
 let contractEnd = "<!-- END THATFACTORY CODE REVIEW CONTRACT v3 -->"
-let lifecycleContractBegin = "<!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v5 -->"
-let lifecycleContractEnd = "<!-- END THATFACTORY PR LIFECYCLE CONTRACT v5 -->"
+let lifecycleContractBegin = "<!-- BEGIN THATFACTORY PR LIFECYCLE CONTRACT v6 -->"
+let lifecycleContractEnd = "<!-- END THATFACTORY PR LIFECYCLE CONTRACT v6 -->"
 let documentationContractBegin = "<!-- BEGIN THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1 -->"
 let documentationContractEnd = "<!-- END THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1 -->"
-let externalDependencyContractBegin = "<!-- BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->"
-let externalDependencyContractEnd = "<!-- END THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->"
+let externalDependencyContractBegin = "<!-- BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v3 -->"
+let externalDependencyContractEnd = "<!-- END THATFACTORY EXTERNAL DEPENDENCY CONTRACT v3 -->"
 let observabilityContractBegin = "<!-- BEGIN THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1 -->"
 let observabilityContractEnd = "<!-- END THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1 -->"
 let markdownLinkPattern = #"\[[^\]]+\]\(([^)]+)\)"#
@@ -407,7 +407,7 @@ func validateConsumerSetup(
                 errors.append("consumer AGENTS.md: \(name) contract does not match AgentGuidelines/Templates/AGENTS.md")
             }
         }
-        for family in ["CODE REVIEW", "PR LIFECYCLE", "POST-MERGE CLEANUP"] {
+        for family in ["CODE REVIEW", "PR LIFECYCLE", "POST-MERGE CLEANUP", "EXTERNAL DEPENDENCY"] {
             let prefix = "<!-- BEGIN THATFACTORY \(family) CONTRACT"
             if agents.components(separatedBy: prefix).count - 1 != 1 {
                 errors.append("consumer AGENTS.md: obsolete or duplicate \(family.lowercased()) contract")

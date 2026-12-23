@@ -30,7 +30,7 @@ Tooling dependencies explicitly required by these shared guidelines, such as doc
 
 For networking, follow [Networking](Networking.md), including its narrow [standing dependency approval](Networking.md#standing-dependency-approval) and capability-gap requirements. That approval does not make every Apple-maintained package a platform dependency.
 
-For [MCP interfaces](MCP.md), the official `modelcontextprotocol/swift-sdk` and its required transitive dependencies have standing approval only for the MCP adapter and its tests. Keep them out of unrelated targets. Document the source, role, target scope, licence, security, maintenance and update policy in the consumer as usual. Respect stricter local rules. Follow the [latest stable SDK check](MCP.md#latest-stable-sdk) for both owned and shared adapters.
+Before requesting approval for an MCP dependency, apply the [Swift MCP SDK standing approval](MCP.md#standing-dependency-approval). Follow the [latest stable SDK check](MCP.md#latest-stable-sdk) for both owned and shared adapters.
 
 CocoaPods and Carthage are forbidden in every ThatFactory project and are not eligible for the exception process above. Use Swift Package Manager for package dependencies.
 

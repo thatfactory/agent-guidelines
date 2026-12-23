@@ -301,7 +301,7 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
-        "consumer validator requires dependency contract v2 and its standing approval",
+        "consumer validator requires dependency contract v3 and both standing approvals",
         {
             try withTemporaryDirectory { root in
                 try createConsumerFixture(at: root, isPackage: true)
@@ -312,15 +312,27 @@ let tests: [(String, () throws -> Void)] = [
                 try require(baseline.succeeded, baseline.output)
                 try write(
                     original.replacingOccurrences(
-                        of: "EXTERNAL DEPENDENCY CONTRACT v2", with: "EXTERNAL DEPENDENCY CONTRACT v1"),
+                        of: "EXTERNAL DEPENDENCY CONTRACT v3", with: "EXTERNAL DEPENDENCY CONTRACT v2"),
                     to: agents)
                 let stale = try run(command)
                 try require(!stale.succeeded, "stale dependency contract unexpectedly passed")
-                try require(stale.output.contains("EXTERNAL DEPENDENCY CONTRACT v2"), stale.output)
-                try write(original.replacingOccurrences(of: "narrow standing approval", with: "approval"), to: agents)
-                let drift = try run(command)
-                try require(!drift.succeeded, "changed standing approval unexpectedly passed")
-                try require(drift.output.contains("external-dependency contract does not match"), drift.output)
+                try require(stale.output.contains("EXTERNAL DEPENDENCY CONTRACT v3"), stale.output)
+                for rule in ["narrow standing approval", "Do not request separate owner approval"] {
+                    try write(original.replacingOccurrences(of: rule, with: "REMOVED"), to: agents)
+                    let drift = try run(command)
+                    try require(!drift.succeeded, "changed standing approval unexpectedly passed: \(rule)")
+                    try require(drift.output.contains("external-dependency contract does not match"), drift.output)
+                }
+                let obsolete = """
+                    <!-- BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->
+                    Obsolete policy.
+                    <!-- END THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2 -->
+                    """
+                try write(original + "\n" + obsolete, to: agents)
+                let mixed = try run(command)
+                try require(
+                    !mixed.succeeded && mixed.output.contains("obsolete or duplicate external dependency"),
+                    mixed.output)
             }
         }
     ),
@@ -657,6 +669,9 @@ let tests: [(String, () throws -> Void)] = [
                     "Completed local review for the verified base and head with dispositioned findings | Pending"
                 ),
                 (
+                    "review_model=\"gpt-6.3-astra\"", "review_model=\"another-model\""
+                ),
+                (
                     "For `sha256`, use [local Codex review]",
                     "For `sha256`, use [hosted Codex review]"
                 ),
@@ -692,8 +707,8 @@ let tests: [(String, () throws -> Void)] = [
                 try createConsumerFixture(at: consumer, isPackage: false)
                 let agents = consumer.appendingPathComponent("AGENTS.md")
                 let contents = try String(contentsOf: agents, encoding: .utf8)
-                let current = "THATFACTORY PR LIFECYCLE CONTRACT v5"
-                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v4"
+                let current = "THATFACTORY PR LIFECYCLE CONTRACT v6"
+                let previous = "THATFACTORY PR LIFECYCLE CONTRACT v5"
                 let obsolete =
                     "<!-- BEGIN \(previous) -->\n## Pull Request Lifecycle\n\nObsolete policy.\n<!-- END \(previous) -->\n"
                 let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", consumer.path]
@@ -1164,6 +1179,12 @@ let tests: [(String, () throws -> Void)] = [
                     "normal executable path, installed version before and after any upgrade",
                     "final CLI version",
                     "missing local CLI review evidence"
+                ),
+                (
+                    ".agents/skills/agent-guidelines-audit/SKILL.md",
+                    "session and review models were both `gpt-6.3-astra`",
+                    "session and review models were available",
+                    "missing local review model and effort audit"
                 ),
                 (
                     ".agents/skills/agent-guidelines-audit/SKILL.md",
