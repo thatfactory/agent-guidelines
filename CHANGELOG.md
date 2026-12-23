@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.74] - 2026-12-24
+
+### Changed
+
+- External dependency contract v3 makes the standing approval for the official Swift MCP SDK and its required transitive dependencies explicit. For the MCP adapter and its tests, document the dependency without asking the owner again. The completion audit checks the resolved graph and target scope.
+- PR lifecycle contract v6 and review-policy revision 6 require `gpt-6.3-astra` for both the session and review models in local Codex reviews. The audit checks the model and reasoning effort (`high` by default or `xhigh` when warranted). Hosted review is unchanged.
+
 ## [0.0.73] - 2026-12-23
 
 ### Added

@@ -770,7 +770,7 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
         }
     }
     if let contents = readText(agentsTemplate, errors: &errors),
-        !contents.contains("BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2")
+        !contents.contains("BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v3")
     {
         errors.append("Templates/AGENTS.md: missing external-dependency contract")
     }
@@ -780,13 +780,22 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
 func validateMCPPolicy(_ errors: inout [String]) {
     let requirements: [(URL, [String])] = [
         (readme, ["[MCP interfaces](Guidelines/MCP.md)"]),
-        (agentsTemplate, ["## MCP", "AgentGuidelines/Guidelines/MCP.md#repository-decision"]),
-        (developmentGuideline, ["modelcontextprotocol/swift-sdk", "MCP.md#latest-stable-sdk"]),
+        (
+            agentsTemplate,
+            [
+                "## MCP", "AgentGuidelines/Guidelines/MCP.md#repository-decision",
+                "AgentGuidelines/Guidelines/MCP.md#standing-dependency-approval",
+                "`modelcontextprotocol/swift-sdk`) and its required transitive dependencies",
+                "for the MCP adapter and its tests only. Do not request separate owner approval",
+            ]
+        ),
+        (developmentGuideline, ["MCP.md#standing-dependency-approval", "MCP.md#latest-stable-sdk"]),
         (consumerSetupScript, ["validateMCPDecision(agents, errors: &errors)"]),
         (
             root.appendingPathComponent("Guidelines/MCP.md"),
             [
                 "## Repository decision", "Decision: Implements", "Decision: Shared", "Decision: Skipped",
+                "## Standing dependency approval", "standing owner approval for the MCP adapter and its tests only",
                 "## Static audit", "Use static inspection only", "## Latest stable SDK",
                 "https://github.com/modelcontextprotocol/swift-sdk/releases/latest",
                 "Compare both the selected version and revision",
@@ -796,6 +805,8 @@ func validateMCPPolicy(_ errors: inout [String]) {
             auditSkill,
             [
                 "[MCP interface check](#audit-mcp-interfaces)", "## Audit MCP interfaces",
+                "../../../Guidelines/MCP.md#standing-dependency-approval",
+                "Accept documented in-scope use without asking for separate owner approval",
                 "../../../Guidelines/MCP.md#static-audit", "../../../Guidelines/MCP.md#latest-stable-sdk",
                 "unverified evidence block audit completion", "Require no runtime proof for this check",
             ]
@@ -1085,6 +1096,8 @@ func validateAuditSkill(_ errors: inout [String]) {
         "normal executable path, installed version before and after any upgrade, stable release tag and UTC verification time":
             "local CLI review evidence",
         "upgraded the same installation through its package manager": "local CLI upgrade audit",
+        "session and review models were both `gpt-6.3-astra` with `high` effort by default or `xhigh`":
+            "local review model and effort audit",
         "A substitute executable, failed upgrade, version mismatch or missing evidence keeps the review pending":
             "local CLI audit stopping rule",
         "## Audit Xcode project settings": "Xcode project-settings audit",
@@ -1170,7 +1183,7 @@ func validateAuditSkill(_ errors: inout [String]) {
             "BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1": "post-merge cleanup contract",
             "the local tip matches the final PR head": "squash merge verification",
             "BEGIN THATFACTORY DOCUMENTATION MAINTENANCE CONTRACT v1": "documentation-maintenance contract",
-            "BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v2": "external-dependency contract",
+            "BEGIN THATFACTORY EXTERNAL DEPENDENCY CONTRACT v3": "external-dependency contract",
             "BEGIN THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1": "runtime-observability contract",
             "AgentGuidelines/Guidelines/Documentation.md": "Documentation.md pointer",
             "## Stack": "Stack section",
@@ -1206,7 +1219,8 @@ func validateCodexReviewEvidence(_ errors: inout [String]) {
         "gh api repos/openai/codex/releases/latest --jq .tag_name",
         "Never switch installations, download a temporary executable, use a one-off package runner, override `PATH`",
         "verified executable path, installed version before and after any upgrade, stable release tag, and UTC verification time",
-        "\"$codex_path\" review -c 'model=\"gpt-6.2-sol\"' -c 'review_model=\"gpt-6.2-sol\"'",
+        "\"$codex_path\" review -c 'model=\"gpt-6.3-astra\"' -c 'review_model=\"gpt-6.3-astra\"'",
+        "Do not retry with another model.",
         "-c 'model_reasoning_effort=\"high\"' --base refs/remotes/origin/main",
         "full base and head commit IDs, outcome, and P0/P1 dispositions",
         "codex_review_configuration = enabled | disabled | unknown",

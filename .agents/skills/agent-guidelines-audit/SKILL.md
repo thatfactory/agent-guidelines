@@ -77,6 +77,8 @@ A local declaration of intent, a successful local review, a green policy check, 
 
 At review verification and again before merge, check the PR record for each completed [local Codex review](../../../Guidelines/GitHub/PullRequests.md#local-codex-review). Verify the reviewed base and head, method, observed model and reasoning effort, outcome and P0/P1 dispositions. Require the normal executable path, installed version before and after any upgrade, stable release tag and UTC verification time.
 
+Verify that the session and review models were both `gpt-6.3-astra` with `high` effort by default or `xhigh` when warranted. A different or unverified model or effort keeps the local review pending and blocks audit completion.
+
 Compare the version used for the review with the stable tag recorded at review start. A later release alone does not invalidate that run. Accept an already-current installation without reinstalling. If it was behind, require evidence that the agent upgraded the same installation through its package manager, resolved it again and ran the review with the verified executable. A substitute executable, failed upgrade, version mismatch or missing evidence keeps the review pending and blocks audit completion.
 
 ## Audit package logging identity
@@ -141,6 +143,8 @@ For authorized implementation, remove unjustified date/version badges and correc
 ## Audit MCP interfaces
 
 Read the root [MCP decision](../../../Guidelines/MCP.md#repository-decision). Apply the [static audit](../../../Guidelines/MCP.md#static-audit) to every declared interface or assess the project-specific skip against the source. Verify the [latest stable SDK](../../../Guidelines/MCP.md#latest-stable-sdk) for each distinct owner, including shared adapters. Compare both version and revision. The offline setup check alone cannot establish compliance.
+
+For dependency changes, compare target linkage and the resolved graph with the [Swift MCP SDK standing approval](../../../Guidelines/MCP.md#standing-dependency-approval). Accept documented in-scope use without asking for separate owner approval. Apply the external dependency policy to any additional use. Undocumented or unapproved use blocks completion.
 
 Missing or contradictory decisions, unsupported skips, absent bindings, SDK mismatches and unverified evidence block audit completion. Require no runtime proof for this check.
 

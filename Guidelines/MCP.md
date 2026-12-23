@@ -40,6 +40,12 @@ Decision: Skipped
 Reason: These helpers arrange live views. They have no standalone data or actions outside the host app.
 ```
 
+## Standing dependency approval
+
+The official Swift MCP SDK (`modelcontextprotocol/swift-sdk`, product `MCP`) and its required transitive dependencies have standing owner approval for the MCP adapter and its tests only. Add or update them within that scope without asking for separate approval. This satisfies a dependency approval step in a plan. Respect explicit project restrictions on this use.
+
+Record the source, role, targets, license, security, maintenance and update policy in the consumer’s dependency documentation. Cite this standing approval and retain [resolution evidence](#latest-stable-sdk). Keep the SDK out of domain libraries. Other SDKs, independent use of transitive packages and unrelated targets follow the [external dependency policy](Development.md#external-dependencies).
+
 ## Static audit
 
 The offline setup validator checks the declaration’s structure. During each completion audit, inspect the source at the audited revision. For an implementation, locate the target and a concrete tool, resource or prompt registration or client operation. For shared coverage, locate the corresponding binding in the owner’s source. A plan, empty target or unused dependency is insufficient. For a skip, check that the reason fits the project and that source evidence does not contradict it. A justified skip needs no SDK lookup.

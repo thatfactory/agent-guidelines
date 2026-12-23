@@ -55,16 +55,16 @@ Report only substantiated P0/P1 regressions introduced or materially exposed by 
 
    Never switch installations, download a temporary executable, use a one-off package runner, override `PATH`, or use a wrapper to bypass an upgrade. A review run with a substitute cannot satisfy the gate.
 
-4. Use GPT-6.2 Sol with High reasoning effort by default. Extra High (`xhigh`) is also permitted, for example when tracing a change across several interacting components. Pin the session model, review model, and effort for this invocation. For the verified `origin/main` example, run:
+4. Use GPT-6.3 Astra with High reasoning effort by default. Extra High (`xhigh`) is also permitted, for example when tracing a change across several interacting components. Pin the session model, review model, and effort for this invocation. For the verified `origin/main` example, run:
 
    ```sh
-   "$codex_path" review -c 'model="gpt-6.2-sol"' -c 'review_model="gpt-6.2-sol"' \
+   "$codex_path" review -c 'model="gpt-6.3-astra"' -c 'review_model="gpt-6.3-astra"' \
      -c 'model_reasoning_effort="high"' --base refs/remotes/origin/main
    ```
 
    For interactive review, launch `"$codex_path"` with the same three overrides, then run `/review`, choose **Review against a base branch**, and select the verified target ref. Both methods compare from the merge base and cover earlier commits in the PR.
 
-5. Verify the effective model and effort from the review run, for example from its CLI header with both model overrides pinned. If the client rejects the model, inspect the same installation with `"$codex_path" --version` and `"$codex_path" debug models`. Repeat step 3 before retrying. Keep the gate pending if selection or verification fails. Do not retry with Astra, Luna, or another model.
+5. Verify the effective model and effort from the review run, for example from its CLI header with both model overrides pinned. If the client rejects the model, inspect the same installation with `"$codex_path" --version` and `"$codex_path" debug models`. Repeat step 3 before retrying. Keep the gate pending if selection or verification fails. Do not retry with another model.
 6. Confirm the checkout is still clean and the PR base and head still match the reviewed pair. Record the verified executable path, installed version before and after any upgrade, stable release tag, and UTC verification time alongside the observed model and effort, review method, full base and head commit IDs, outcome, and P0/P1 dispositions in the PR. Verify the record again before merge using the release observed at review start. A subsequent CLI release alone does not invalidate a completed review. If the base or head changes, apply [the remediation and integration rules below](#remediation-and-convergence) to determine whether the review still covers the change.
 
 | Local review evidence | Codex review gate |
