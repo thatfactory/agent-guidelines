@@ -20,6 +20,10 @@ If the checkout is dirty, another worktree uses the branch, synchronization fail
 
 Describe the product or package, supported platforms, and durable constraints. Link to the project README or product documentation instead of duplicating it.
 
+## MCP
+
+Replace this instruction with the repository’s [MCP decision](AgentGuidelines/Guidelines/MCP.md#repository-decision). Keep the heading and local fields outside managed contracts.
+
 ## Shared guidelines
 
 Read only the guides relevant to the task:
@@ -33,6 +37,7 @@ Read only the guides relevant to the task:
 - [Unit, integration and UI testing](AgentGuidelines/Guidelines/Testing/UnitTesting.md)
 - [Documentation](AgentGuidelines/Guidelines/Documentation.md)
 - [Logging](AgentGuidelines/Guidelines/Logging.md)
+- [MCP interfaces](AgentGuidelines/Guidelines/MCP.md)
 - [Networking](AgentGuidelines/Guidelines/Networking.md)
 - [Packages](AgentGuidelines/Guidelines/Packages.md)
 - [Development workflow](AgentGuidelines/Guidelines/Development.md)

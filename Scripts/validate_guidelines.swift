@@ -776,6 +776,39 @@ func validateExternalDependencyPolicy(_ errors: inout [String]) {
     }
 }
 
+/// Keeps the MCP decision, offline validation and static completion audit connected.
+func validateMCPPolicy(_ errors: inout [String]) {
+    let requirements: [(URL, [String])] = [
+        (readme, ["[MCP interfaces](Guidelines/MCP.md)"]),
+        (agentsTemplate, ["## MCP", "AgentGuidelines/Guidelines/MCP.md#repository-decision"]),
+        (developmentGuideline, ["modelcontextprotocol/swift-sdk", "MCP.md#latest-stable-sdk"]),
+        (consumerSetupScript, ["validateMCPDecision(agents, errors: &errors)"]),
+        (
+            root.appendingPathComponent("Guidelines/MCP.md"),
+            [
+                "## Repository decision", "Decision: Implements", "Decision: Shared", "Decision: Skipped",
+                "## Static audit", "Use static inspection only", "## Latest stable SDK",
+                "https://github.com/modelcontextprotocol/swift-sdk/releases/latest",
+                "Compare both the selected version and revision",
+            ]
+        ),
+        (
+            auditSkill,
+            [
+                "[MCP interface check](#audit-mcp-interfaces)", "## Audit MCP interfaces",
+                "../../../Guidelines/MCP.md#static-audit", "../../../Guidelines/MCP.md#latest-stable-sdk",
+                "unverified evidence block audit completion", "Require no runtime proof for this check",
+            ]
+        ),
+    ]
+    for (url, fragments) in requirements {
+        guard let contents = readText(url, errors: &errors) else { continue }
+        for fragment in fragments where !contents.contains(fragment) {
+            errors.append("\(relativePath(url)): missing MCP requirement: '\(fragment)'")
+        }
+    }
+}
+
 /// Protects the canonical networking policy and its completion-audit integration.
 func validateNetworkingPolicy(_ errors: inout [String]) {
     let requirements: [(String, [String])] = [
@@ -1333,6 +1366,7 @@ func main() -> Int32 {
     validatePackageCompilerSettingsGuideline(&errors)
     validatePackageLoggingPolicy(&errors)
     validateExternalDependencyPolicy(&errors)
+    validateMCPPolicy(&errors)
     validateNetworkingPolicy(&errors)
     validateSwiftUIFirstPolicy(&errors)
     validateNativeComponentPolicy(&errors)

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.73] - 2026-12-23
+
+### Added
+
+- Require a local MCP decision in root `AGENTS.md` and validate its structure offline. The completion audit checks interface presence, shared coverage or a justified skip. Functional tests remain with each project.
+- Approve the official Swift SDK for MCP and its required dependencies for adapters and their tests. Verify each owner’s resolved version and revision against the latest stable release during the audit.
+
 ## [0.0.72] - 2026-12-18
 
 ### Added
