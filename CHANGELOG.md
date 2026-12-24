@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.75] - 2026-12-24
+
+### Added
+
+- Require localized, platform-specific What to Test automation for every project delivering to TestFlight. The completion audit checks adoption, documentation-only exclusions, missed deliveries and external promotion coverage, including manual distribution.
+
 ## [0.0.74] - 2026-12-24
 
 ### Changed
