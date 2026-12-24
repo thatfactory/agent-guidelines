@@ -205,6 +205,27 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "central validator rejects missing TestFlight exclusions and optional adoption",
+        {
+            try withTemporaryDirectory { fixture in
+                try copyRepositoryFixture(to: fixture)
+                let guide = fixture.appendingPathComponent("Guidelines/CICD.md")
+                let skill = fixture.appendingPathComponent(".agents/skills/agent-guidelines-audit/SKILL.md")
+                let policy = try String(contentsOf: guide, encoding: .utf8)
+                let audit = try String(contentsOf: skill, encoding: .utf8)
+                try write(policy.replacingOccurrences(of: "DO_NOT_START_IF_ALL_FILES_MATCH", with: ""), to: guide)
+                try write(
+                    audit.replacingOccurrences(
+                        of: "Missing or unverified adoption blocks audit completion", with: "Adoption is optional"),
+                    to: skill)
+                let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
+                try require(!result.succeeded, result.output)
+                try require(result.output.contains("missing documentation-only archive exclusion"), result.output)
+                try require(result.output.contains("missing TestFlight adoption requirement"), result.output)
+            }
+        }
+    ),
+    (
         "networking validator rejects missing policy and audit gates",
         {
             let mutations: [(String, String)] = [
