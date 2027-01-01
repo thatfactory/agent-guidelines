@@ -25,6 +25,7 @@ Do not inspect or require the user's global Codex instructions. They are user-le
 Review the actual change rather than only checking whether files exist:
 
 - Confirm every requested outcome is implemented and no material behavior was dropped.
+- Check [implementation scope](../../../Guidelines/Development.md#implementation-scope) against the diff and existing execution evidence. Accept complexity that serves a current requirement or protects against a concrete failure, including mandated independent checks. Unjustified additions or redundant steps introduced by the change block completion. Simplify them within scope and verify affected behavior. Do not require a separate report or rerun work solely for this check.
 - Perform the [MCP interface check](#audit-mcp-interfaces) on every completion audit.
 - Confirm physical folders, familiar domain grouping, filenames, declaration order, type ownership, namespacing, documentation, and `MARK` organization follow the applicable guides. Distinguish values that describe data from tools that primarily execute algorithms or accumulate behavior.
 - For Redux applications, trace actions, state, reducers, middleware, services, tools, presentation models, views, and side-effect results through the complete data flow. Confirm each Redux component folder contains only that component type.

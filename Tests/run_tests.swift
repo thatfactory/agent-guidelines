@@ -286,6 +286,26 @@ let tests: [(String, () throws -> Void)] = [
         }
     ),
     (
+        "consumer validator rejects missing or weakened implementation scope instructions",
+        {
+            try withTemporaryDirectory { root in
+                try createConsumerFixture(at: root, isPackage: true)
+                let agents = root.appendingPathComponent("AGENTS.md")
+                let original = try String(contentsOf: agents, encoding: .utf8)
+                let command = [script("Scripts/validate_consumer_setup.swift"), "--consumer-root", root.path]
+                let marker = "<!-- BEGIN THATFACTORY IMPLEMENTATION SCOPE CONTRACT v1 -->"
+                try write(original.replacingOccurrences(of: marker, with: ""), to: agents)
+                let missing = try run(command)
+                try require(!missing.succeeded && missing.output.contains(marker), missing.output)
+                try write(original.replacingOccurrences(of: "Omit speculative work.", with: ""), to: agents)
+                let drift = try run(command)
+                try require(
+                    !drift.succeeded && drift.output.contains("implementation scope contract does not match"),
+                    drift.output)
+            }
+        }
+    ),
+    (
         "consumer validator requires exactly one current post-merge cleanup contract",
         {
             try withTemporaryDirectory { root in

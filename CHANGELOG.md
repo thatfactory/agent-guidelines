@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.76] - 2027-01-01
+
+### Added
+
+- Require the Implementation scope section in consumer root `AGENTS.md` files. The setup validator checks adoption. The completion audit checks the diff and existing evidence for speculative additions and redundant work while preserving required safeguards and independent verification.
+
 ## [0.0.75] - 2026-12-24
 
 ### Added

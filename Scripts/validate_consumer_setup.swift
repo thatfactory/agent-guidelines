@@ -10,6 +10,8 @@ import Foundation
 let guidelinesRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let checkoutContractBegin = "<!-- BEGIN THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
 let checkoutContractEnd = "<!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->"
+let scopeContractBegin = "<!-- BEGIN THATFACTORY IMPLEMENTATION SCOPE CONTRACT v1 -->"
+let scopeContractEnd = "<!-- END THATFACTORY IMPLEMENTATION SCOPE CONTRACT v1 -->"
 let cleanupContractBegin = "<!-- BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->"
 let cleanupContractEnd = "<!-- END THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->"
 let contractBegin = "<!-- BEGIN THATFACTORY CODE REVIEW CONTRACT v3 -->"
@@ -391,6 +393,7 @@ func validateConsumerSetup(
     if let template, let agents {
         let contracts = [
             (checkoutContractBegin, checkoutContractEnd, "task-checkout"),
+            (scopeContractBegin, scopeContractEnd, "implementation scope"),
             (cleanupContractBegin, cleanupContractEnd, "post-merge cleanup"),
             (contractBegin, contractEnd, "code-review"),
             (lifecycleContractBegin, lifecycleContractEnd, "PR-lifecycle"),
@@ -407,7 +410,9 @@ func validateConsumerSetup(
                 errors.append("consumer AGENTS.md: \(name) contract does not match AgentGuidelines/Templates/AGENTS.md")
             }
         }
-        for family in ["CODE REVIEW", "PR LIFECYCLE", "POST-MERGE CLEANUP", "EXTERNAL DEPENDENCY"] {
+        for family in [
+            "CODE REVIEW", "PR LIFECYCLE", "IMPLEMENTATION SCOPE", "POST-MERGE CLEANUP", "EXTERNAL DEPENDENCY",
+        ] {
             let prefix = "<!-- BEGIN THATFACTORY \(family) CONTRACT"
             if agents.components(separatedBy: prefix).count - 1 != 1 {
                 errors.append("consumer AGENTS.md: obsolete or duplicate \(family.lowercased()) contract")
