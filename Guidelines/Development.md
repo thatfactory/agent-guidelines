@@ -4,6 +4,14 @@
 
 Apply the [task checkout instructions](../Templates/AGENTS.md#task-checkout) from the repository root `AGENTS.md` before updating guidelines or beginning implementation. Run `git status --short --branch --untracked-files=all` in the checkout the owner uses. Once it is clean, a command such as `git switch --no-track -c <task-branch> origin/main` after a fetch starts the branch at the remote tip without moving local `main`. Substitute the repository's actual remote and default branch. Using a remote tip still requires a clean working directory and index.
 
+## Implementation scope
+
+Before adding code or work, ask **what would fail if we left this out?** Keep the simplest maintainable solution that meets the request, follows the existing architecture and protects supported behavior. Use the project's actual scale, trust boundaries and failure modes. A single-user tool may need recovery from an interrupted write. Future tenants alone do not justify a permissions system.
+
+Consider runner time and token use across the whole workflow. Read relevant context on demand. When delegating, give each agent a distinct outcome and share existing results. Reuse valid evidence when relevant inputs and trust conditions match. Repeat expensive work only when it answers a new question, prior evidence is insufficient or a required check calls for it. For example, retain an independent CI rebuild when reproducibility matters and reuse its verified output for later checks.
+
+Before handoff, remove speculative additions from your change. Preserve required checks and safeguards. If an existing requirement causes redundant work, flag it for the owner before changing it.
+
 ## Optional platform capabilities
 
 Each product chooses the system integrations, devices and window configurations it supports. Suggest a capability when it would help someone do a concrete task. For example, a frequently repeated action might merit an App Shortcut. The owner can adopt it, defer it or omit it. The audit accepts each choice without an exception record.
@@ -12,7 +20,7 @@ Scope implementation checks to behavior the product already promises or the owne
 
 ## Reusability first
 
-When developing a new feature or responding to a feature request, consider shared code first. If the code fits an existing package, suggest extending that package instead of adding the implementation directly to an application. Also consider whether the change belongs in a new Swift package, even when that package does not exist yet. Prefer reusable, focused package APIs when they can serve more than one consumer.
+Look for an existing implementation first. Extend a suitable package within the authorized scope. Introduce a new abstraction or package only when it serves a concrete consumer need, removes actual duplication or enforces a current architectural boundary. Keep likely extension points easy to change without implementing hypothetical variants.
 
 ## External dependencies
 

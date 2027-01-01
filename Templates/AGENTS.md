@@ -8,6 +8,12 @@ Before starting a new implementation task, inspect the existing checkout for sta
 If the checkout where the work must happen is dirty or another obstruction prevents a clean start, stop work on the task or goal before switching branches or editing files. Identify the affected paths or blocker and ask the owner how to proceed, including whether specific changes may be discarded. Preserve the checkout until the owner answers. Do not stash, commit, carry over, or discard existing changes, or create another checkout to bypass the decision.
 <!-- END THATFACTORY TASK CHECKOUT CONTRACT v1 -->
 
+<!-- BEGIN THATFACTORY IMPLEMENTATION SCOPE CONTRACT v1 -->
+## Implementation scope
+
+Choose the simplest maintainable change that meets the request and preserves the project's architecture and safeguards. Before adding an abstraction, fallback, workflow step or repeated check, identify the current requirement or concrete failure it addresses. Omit speculative work. Coordinate agents to avoid duplicate effort and reuse valid results without skipping required checks. Follow [Implementation scope](AgentGuidelines/Guidelines/Development.md#implementation-scope).
+<!-- END THATFACTORY IMPLEMENTATION SCOPE CONTRACT v1 -->
+
 <!-- BEGIN THATFACTORY POST-MERGE CLEANUP CONTRACT v1 -->
 ## Post-merge cleanup
 

@@ -1066,6 +1066,7 @@ func validateAuditSkill(_ errors: inout [String]) {
         "before claiming completion": "completion trigger",
         "git diff --check": "diff validation",
         "validate_consumer_setup.swift": "consumer integration validation",
+        "Guidelines/Development.md#implementation-scope": "implementation scope audit link",
         "## Audit post-merge cleanup": "post-merge audit section",
         "Guidelines/Development.md#post-merge-cleanup": "post-merge policy link",
         "Missing evidence or a blocked cleanup prevents claiming completion": "cleanup completion gate",
