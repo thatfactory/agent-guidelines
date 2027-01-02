@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.0.77] - 2027-01-02
+
+### Changed
+
+- The shared `.gitignore` and its validator now cover AppleDouble metadata, temporary files, incomplete browser downloads, `.zshrc` and PKCS#12 bundles. The existing completion audit checks these rules when consumers adopt the template. The Git ignore guide explains how to check for conflicts and preserve authored files and fixtures.
+
 ## [0.0.76] - 2027-01-01
 
 ### Added
