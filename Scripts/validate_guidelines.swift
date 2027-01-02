@@ -1340,10 +1340,11 @@ func validateGitignoreGuidance(_ errors: inout [String]) {
     guard let template = readText(gitignoreTemplate, errors: &errors) else { return }
     let activePatterns = template.split(separator: "\n").map(String.init)
     let requiredPatterns = [
-        ".DS_Store", "xcuserdata/", "/build/", "/DerivedData/", "/.build/", "/Packages/",
+        ".DS_Store", "._*", "*.tmp", "*.crdownload", "xcuserdata/", "/build/", "/DerivedData/", "/.build/",
+        "/Packages/",
         ".swiftpm/configuration/registries.json", "node_modules/", "dist/", "coverage/", "__pycache__/",
-        ".venv/", ".env", "!.env.example", ".netrc", ".appstore-connect-mcp/", ".devspace/",
-        "/public-check/",
+        ".venv/", ".env", "!.env.example", ".netrc", ".zshrc", "*.p12", "*.pfx",
+        ".appstore-connect-mcp/", ".devspace/", "/public-check/",
     ]
     for pattern in requiredPatterns where !activePatterns.contains(pattern) {
         errors.append("Templates/.gitignore: missing required pattern '\(pattern)'")

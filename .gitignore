@@ -1,5 +1,10 @@
 # macOS
 .DS_Store
+._*
+
+# Temporary files and incomplete browser downloads
+*.tmp
+*.crdownload
 
 # Xcode user data, build output, and archives
 xcuserdata/
@@ -56,6 +61,9 @@ htmlcov/
 !.env.example
 !.env.*.example
 .netrc
+.zshrc
+*.p12
+*.pfx
 
 # ThatFactory tooling state
 .appstore-connect-mcp/

@@ -1398,14 +1398,19 @@ let tests: [(String, () throws -> Void)] = [
                 try copyRepositoryFixture(to: fixture)
                 let template = fixture.appendingPathComponent("Templates/.gitignore")
                 var contents = try String(contentsOf: template, encoding: .utf8)
-                contents = contents.replacingOccurrences(of: "node_modules/\n", with: "")
+                let removedPatterns = ["node_modules/", "*.p12"]
+                for pattern in removedPatterns {
+                    contents = contents.replacingOccurrences(of: "\(pattern)\n", with: "")
+                }
                 try write(contents, to: template)
                 let result = try run([fixture.appendingPathComponent("Scripts/validate_guidelines.swift").path])
                 try require(!result.succeeded, "gitignore template drift unexpectedly passed")
-                try require(
-                    result.output.contains("Templates/.gitignore: missing required pattern 'node_modules/'"),
-                    result.output
-                )
+                for pattern in removedPatterns {
+                    try require(
+                        result.output.contains("Templates/.gitignore: missing required pattern '\(pattern)'"),
+                        result.output
+                    )
+                }
             }
         }
     ),
